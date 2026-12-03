@@ -7,6 +7,8 @@ const root = new URL('../', import.meta.url);
 const packages = [
   { name: 'jspdf', version: '4.2.1', source: 'dist/jspdf.umd.min.js', integrity: 'YyAXyvnmjTbR4bHQRLzex3CuINCDlQnBqoSYyjJwTP2x9jDLuKDzy7aKUl0hgx3uhcl7xzg32agn5vlie6HIlQ==' },
   { name: 'html2canvas', version: '1.4.1', source: 'dist/html2canvas.min.js', integrity: 'fPU6BHNpsyIhr8yyMpTLLxAbkaK8ArIBcmZIRiBLiDhjeqvXolaEmDGmELFuX9I4xDcaKKcJl+TKZLqruBbmWA==' },
+  // the story reel: frames → H.264 (WebCodecs) → an .mp4 file, all in the browser
+  { name: 'mp4-muxer', version: '5.2.2', source: 'build/mp4-muxer.mjs', integrity: 'dhozjTywI0h2qFzeShagt8YYw811fh1XlwiDCE2f6Aeqf6xG2CyuShoSa5E0AZDO8pPF0JOZ3wOmWBNWIGdSpQ==' },
 ];
 const manifest = [];
 for (const p of packages) {

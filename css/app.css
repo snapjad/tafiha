@@ -390,7 +390,23 @@ a.btn { text-decoration: none; }
 .habit-fields[data-off] { display: none; }
 .danger { color: var(--ember-deep); font-size: 13px; text-decoration: underline; justify-self: center; padding: 8px; }
 
-.story-preview { width: min(62vw, 260px); margin: 0 auto; border-radius: 18px; box-shadow: 0 24px 50px -24px rgba(27, 23, 22, .5); }
+.story-preview { display: block; width: min(52vw, 210px); height: auto; aspect-ratio: 9 / 16; margin: 0 auto; border-radius: 18px; background: var(--ink); box-shadow: 0 24px 50px -24px rgba(27, 23, 22, .5); }
+.story-preview.is-waiting { opacity: .55; }
+.story-stage { display: grid; place-items: center; }
+.story-styles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+.story-style { display: grid; justify-items: center; gap: 6px; padding: 0; border: 0; background: none; color: var(--smoke); font-family: var(--f-display); font-weight: 600; font-size: 13px; cursor: pointer; }
+.story-style img { width: 100%; max-width: 68px; aspect-ratio: 9 / 16; border-radius: 10px; box-shadow: 0 0 0 1.5px var(--line); transition: box-shadow var(--t) var(--out), transform var(--t) var(--out); }
+.story-style[aria-checked='true'] { color: var(--ink); }
+.story-style[aria-checked='true'] img { box-shadow: 0 0 0 3px var(--ember); transform: translateY(-2px); }
+.story-style:disabled { cursor: progress; opacity: .6; }
+.story-style:focus-visible { outline: none; }
+.story-style:focus-visible img { outline: 3px solid var(--filter); outline-offset: 3px; }
+.story-kind { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 16px; padding: 4px; border-radius: 14px; background: var(--bg); }
+.story-kind button { min-height: 44px; border: 0; border-radius: 10px; background: none; color: var(--smoke); font-family: var(--f-display); font-weight: 600; font-size: 14px; cursor: pointer; transition: background var(--t-fast), color var(--t-fast); }
+.story-kind button[aria-checked='true'] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 0 rgba(27, 23, 22, .06), 0 6px 14px -8px rgba(27, 23, 22, .3); }
+.story-kind button:disabled { opacity: .45; cursor: default; }
+.story-note { margin: 10px 0 0; color: var(--smoke); font-size: 13px; text-align: center; line-height: 1.7; }
+.story-note:empty { display: none; }
 
 .toast {
   position: fixed; z-index: 80; left: 50%; bottom: 112px;

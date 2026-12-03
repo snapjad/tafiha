@@ -2,7 +2,7 @@
 import './smoky.js';
 import * as S from './store.js';
 import { initCraving, openCraving } from './craving.js';
-import { makeStory } from './share.js';
+import { makeStory, makeReel, reelFormat, STYLES as STORY_STYLES, canShareFile, canDownload, shareFile } from './share.js';
 import { initCigarette } from './cigarette.js';
 import { runAssessment } from './assessment.js';
 import { runMentorInterview, mentorEnabled } from './mentor-interview.js';
@@ -1276,25 +1276,120 @@ function openSlip() {
   });
 }
 
+// «شارك يومك»: three story styles, each as an image or a 10-second reel made on the phone
+let storyUrls = [];
 async function openShare() {
   const btn = $('#shareBtn');
   btn.disabled = true;
   try {
-    const blob = await makeStory(state, heroMode());
-    const url = URL.createObjectURL(blob);
-    const file = new File([blob], 'tafiha-story.png', { type: 'image/png' });
-    const canShare = navigator.canShare?.({ files: [file] });
+    storyUrls.forEach((u) => URL.revokeObjectURL(u));
+    storyUrls = [];
+    const mode = heroMode();
+    const [stills, format] = await Promise.all([
+      Promise.all(STORY_STYLES.map((st) => makeStory(state, mode, st.id))),
+      reelFormat().catch(() => null),
+    ]);
+    const urls = stills.map((b) => URL.createObjectURL(b));
+    storyUrls.push(...urls);
+    const reels = {};
+    let style = 0;
+    let kind = 'image';
+    let busy = false;
     openSheet(`
-      <h2>ستوري جاهزة</h2>
-      <p class="lead">نزّلها وحطها عالستوري، أو شاركها مباشرة.</p>
-      <img class="story-preview" src="${url}" alt="صورة الستوري">
+      <h2>شارك يومك</h2>
+      <p class="lead">اختار الشكل اللي بيعجبك، وشاركه صورة أو فيديو 10 ثواني عالستوري.</p>
+      <div class="story-stage" id="stStage"></div>
+      <div class="story-styles" role="radiogroup" aria-label="شكل الستوري">
+        ${STORY_STYLES.map((st, i) => `
+          <button type="button" class="story-style" role="radio" aria-checked="${i === 0}" data-i="${i}">
+            <img src="${urls[i]}" alt=""><span>${st.name}</span>
+          </button>`).join('')}
+      </div>
+      <div class="story-kind" role="radiogroup" aria-label="صورة أو فيديو">
+        <button type="button" role="radio" aria-checked="true" data-kind="image">صورة</button>
+        <button type="button" role="radio" aria-checked="false" data-kind="reel" ${format ? '' : 'disabled'}>فيديو 10 ثواني</button>
+      </div>
+      <p class="story-note" id="stNote">${format ? '' : 'هالجهاز ما بيقدر يعمل فيديو، بس الصورة جاهزة.'}</p>
       <div class="sheet-actions">
-        ${canShare ? '<button class="btn btn-red" id="doShare">شارك</button>' : ''}
-        <a class="btn ${canShare ? 'btn-soft' : 'btn-red'}" id="doSave" href="${url}" download="tafiha-story.png">نزّل الصورة</a>
+        <button class="btn btn-red" id="doShare">شارك</button>
+        <a class="btn btn-soft" id="doSave">نزّل</a>
         <button class="btn btn-soft" data-close>سكّر</button>
       </div>`, (sheet) => {
-      const s = $('#doShare', sheet);
-      if (s) s.onclick = () => navigator.share({ files: [file], title: 'طفّيها' }).catch(() => {});
+      const stage = $('#stStage', sheet);
+      const note = $('#stNote', sheet);
+      const share = $('#doShare', sheet);
+      const save = $('#doSave', sheet);
+      const styleBtns = [...sheet.querySelectorAll('.story-style')];
+      const kindBtns = [...sheet.querySelectorAll('.story-kind button')];
+
+      const current = () => {
+        const id = STORY_STYLES[style].id;
+        if (kind === 'image') return { blob: stills[style], url: urls[style], name: `tafiha-story-${id}.png` };
+        const r = reels[id];
+        return r && { blob: r.blob, url: r.url, name: `tafiha-reel-${id}.${r.ext}` };
+      };
+
+      const render = () => {
+        styleBtns.forEach((b, i) => { b.setAttribute('aria-checked', String(i === style)); b.disabled = busy; });
+        kindBtns.forEach((b) => { b.setAttribute('aria-checked', String(b.dataset.kind === kind)); if (busy) b.disabled = true; else if (b.dataset.kind === 'image' || format) b.disabled = false; });
+        const item = current();
+        if (!busy) {
+          if (kind === 'image') stage.innerHTML = `<img class="story-preview" src="${item.url}" alt="صورة الستوري">`;
+          else if (item) stage.innerHTML = `<video class="story-preview" src="${item.url}" autoplay loop muted playsinline aria-label="فيديو الستوري"></video>`;
+          else stage.innerHTML = `<img class="story-preview is-waiting" src="${urls[style]}" alt="شكل الفيديو">`;
+        }
+        if (kind === 'reel' && !item) {
+          share.textContent = busy ? 'عم يتجهّز الفيديو…' : 'جهّز الفيديو';
+          share.hidden = false;
+          share.disabled = busy;
+          save.hidden = true;
+        } else {
+          const file = new File([item.blob], item.name, { type: item.blob.type });
+          share.textContent = 'شارك';
+          share.disabled = false;
+          share.hidden = !canShareFile(file);
+          save.hidden = !canDownload();
+          save.href = item.url;
+          save.download = item.name;
+          save.textContent = kind === 'image' ? 'نزّل الصورة' : 'نزّل الفيديو';
+          save.className = `btn ${share.hidden ? 'btn-red' : 'btn-soft'}`;
+        }
+        if (format === 'webm' && kind === 'reel') note.textContent = 'الفيديو من هالجهاز بيطلع بصيغة webm، وإنستغرام ممكن ما يقبله. الصورة بتنفع بكل مكان.';
+        else if (format) note.textContent = '';
+      };
+
+      const buildReel = async () => {
+        const id = STORY_STYLES[style].id;
+        busy = true;
+        render();
+        try {
+          const r = await makeReel(state, mode, id, {
+            show: (c) => { c.className = 'story-preview'; stage.replaceChildren(c); },
+            onProgress: (p) => { share.innerHTML = `عم يتجهّز الفيديو… <bdi>${Math.round(p * 100)}%</bdi>`; },
+          });
+          r.url = URL.createObjectURL(r.blob);
+          storyUrls.push(r.url);
+          reels[id] = r;
+        } catch (e) {
+          toast('ما زبط الفيديو. جرّب كمان مرة أو شارك الصورة.');
+        } finally {
+          busy = false;
+          if (stage.isConnected) render();
+        }
+      };
+
+      styleBtns.forEach((b) => { b.onclick = () => { if (busy) return; style = Number(b.dataset.i); render(); }; });
+      kindBtns.forEach((b) => { b.onclick = () => { if (busy || b.disabled) return; kind = b.dataset.kind; render(); }; });
+      share.onclick = async () => {
+        const item = current();
+        if (!item) { buildReel(); return; }
+        try {
+          await shareFile(new File([item.blob], item.name, { type: item.blob.type }));
+        } catch (e) {
+          if (e?.name !== 'AbortError' && !/cancel/i.test(String(e?.message))) toast('ما قدرت أفتح المشاركة');
+        }
+      };
+      render();
     });
   } finally {
     btn.disabled = false;
