@@ -146,13 +146,13 @@ const RESEND_AFTER = 60;
 // After the interview: what the report holds, locked until there's an account (the reason to make one).
 const LOCK = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>';
 const GATE_PREVIEW = `
-  <section class="gate-preview" aria-label="شو بتاخد مع الحساب">
-    <p class="gate-preview-title">${LOCK}<span>شو بتاخد مع الحساب</span></p>
+  <section class="gate-preview" aria-label="شو بتلاقي بخطتك">
+    <p class="gate-preview-title">${LOCK}<span>شو بتلاقي بخطتك</span></p>
     <ul>
-      <li><span>مهمة صغيرة كل يوم لحد يوم الإقلاع</span><i aria-hidden="true"></i></li>
-      <li><span>عدّاد أيامك ومصاريك اللي وفّرتها</span><i aria-hidden="true"></i></li>
-      <li><span>زر «عندي رغبة» للحظات الصعبة</span><i aria-hidden="true"></i></li>
-      <li><span>تذكير بالإيميل بالأيام المهمة</span><i aria-hidden="true"></i></li>
+      <li><span>مستوى اعتمادك على النيكوتين</span><i aria-hidden="true"></i></li>
+      <li><span>الطريقة المناسبة إلك ويوم الطفي</span><i aria-hidden="true"></i></li>
+      <li><span>العلاج البديل المناسب وكيف تستعمله</span><i aria-hidden="true"></i></li>
+      <li><span>خطتك أسبوع بأسبوع، وتقرير تنزّله</span><i aria-hidden="true"></i></li>
     </ul>
   </section>`;
 
@@ -250,7 +250,7 @@ export function runAuth(opts = {}) {
           : ['تفقد إيميلك', `إذا الإيميل مسجّل، بيوصلك رمز من 6 أرقام على <b dir="ltr">${esc(email)}</b>.`];
       }
       if (view === 'newpass') return ['كلمة سر جديدة', 'اختار كلمة سر جديدة لحسابك.'];
-      if (mode === 'gate') return [`احفظ خطتك${name}`, 'اعمل حساب مجاني حتى تنحفظ خطتك على كل أجهزتك، ونذكّرك بيوم الإقلاع، ونمشي معك يوم بيوم.'];
+      if (mode === 'gate') return [`خطتك جاهزة${name}`, 'اعمل حساب مجاني حتى تفتحها، وتضل محفوظة على كل أجهزتك، ونمشي معك يوم بيوم.'];
       if (mode === 'required') return ['رحلتك بتكمّل معك', 'سجّل دخول أو اعمل حساب. بعدها بتختار تضيف رحلتك الموجودة إله.'];
       return tab === 'login' ? ['أهلاً فيك من جديد', 'خطتك وإنجازاتك بانتظارك.'] : ['بداية جديدة إلك', 'اعمل حسابك المجاني، وبعدها أسئلة سريعة بتطلّعلك خطتك.'];
     }

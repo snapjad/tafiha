@@ -1666,41 +1666,18 @@ function loadPending() {
 function savePending(a) { try { localStorage.setItem(PENDING, JSON.stringify(a)); } catch { /* the copy in memory still works */ } }
 function clearPending() { try { localStorage.removeItem(PENDING); } catch { /* ignore */ } }
 
-// First visit: the interview, then an account (needed to see the report).
-// «عندي حساب» on the first screen goes straight to signing in.
-// Before there's an account: the welcome screens (first launch, or the logo), the interview,
-// then an account to open the report. Answers already given are kept on the way.
+// First visit: one welcome screen, the interview, then an account; the report opens once the
+// account is made (boot → the waiting answers → openReport). «عندي حساب» goes straight to signing in.
+// Answers already given wait on the device on the way (Google and back, closing the app).
 // gone: the account was just deleted or stopped: straight to the account screen, which says so
 async function welcome(error, gone = false) {
-  // an interview finished before this flow (still waiting on this device) is saved with the account
-  const answers = loadPending();
+  let answers = loadPending();
   let mode = answers ? 'gate' : gone ? 'login' : null;
   let intro = !answers && !error && !gone;
   for (;;) {
     if (intro) {
       intro = false;
-      // one welcome screen, then the account; the interview starts right after signing up (boot → intake)
-      mode = await Onboarding.run({ one: true }) === 'login' ? 'login' : answers ? 'gate' : 'welcome';
-    }
-    const result = await Auth.runAuth({ mode: mode || 'welcome', name: answers?.name, error, onRedirect: () => answers && savePending(answers) });
-    error = '';
-    if (result?.user) return result.user;
-    if (result === 'home') { intro = true; continue; }
-    mode = answers ? 'gate' : 'welcome';
-  }
-}
-
-// the earlier flow (interview before the account), kept for the spoken guide when it's switched on
-async function welcomeInterviewFirst(error) {
-  let answers = loadPending();
-  let mode = answers ? 'gate' : null;
-  let intro = !answers && !error && !Onboarding.seen();
-  for (;;) {
-    if (intro) {
-      intro = false;
-      const { consult_enabled: consult } = await Content.appConfig();
-      // «عندي حساب» goes straight to signing in; «ابدأ استشارتك» to the interview, or back to the report gate
-      mode = await Onboarding.run({ consult }) === 'login' ? 'login' : answers ? 'gate' : null;
+      mode = await Onboarding.run({ one: true }) === 'login' ? 'login' : answers ? 'gate' : null;
     }
     if (!answers && mode !== 'login') {
       Track.count('start');
@@ -1712,13 +1689,7 @@ async function welcomeInterviewFirst(error) {
       }
       if (r.__home) { intro = true; continue; }
       if (r.__login) mode = 'login';
-      else {
-        answers = r; savePending(answers); mode = 'gate'; Track.count('done');
-        // the plan first: the person sees and can download it, then saves it with an account
-        document.body.classList.remove('booting');
-        await openReport(answers, { first: true, save: true });
-        try { localStorage.setItem(PENDING_SEEN, '1'); } catch { /* shown again after signing up */ }
-      }
+      else { answers = r; savePending(answers); mode = 'gate'; Track.count('done'); }
     }
     const result = await Auth.runAuth({ mode, name: answers?.name, error, onRedirect: () => answers && savePending(answers) });
     error = '';
