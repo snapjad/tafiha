@@ -1,5 +1,6 @@
 // طفّيها — the hero cigarette: burns down puff by puff, goes out, and starts again.
 import { createSmoke } from './smoke.js';
+import { createAltHero, SMOKE_PRESETS } from './heroes.js';
 
 // Must match blender/make_assets.py (LIT_*): world X → image fraction.
 const CX = 0.175;
@@ -38,6 +39,10 @@ export function initCigarette(stage, { reduceMotion = false } = {}) {
   if (!reduceMotion) {
     try { smoke = createSmoke(canvas, { small: Math.min(innerWidth, innerHeight) < 700 }); } catch (e) { smoke = null; }
   }
+  // vape and argileh users get their own hero (heroes.js); it shares this loop and this smoke
+  const CIG_SMOKE = smoke ? JSON.parse(JSON.stringify(smoke.params)) : null;
+  const alt = createAltHero(stage);
+  const live = () => mode === 'cig' || mode === 'vape' || mode === 'argileh';
 
   let burn = B0;
   let phase = 'burn';
@@ -88,6 +93,18 @@ export function initCigarette(stage, { reduceMotion = false } = {}) {
     raf = 0;
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
     last = now;
+    if (mode !== 'cig') {
+      const em = alt.frame(mode, dt, H);
+      if (smoke) {
+        if (++frames > 45) {
+          slow = slow * 0.95 + (dt > 1 / 40 ? 0.05 : 0);
+          if (slow > 0.6 && smoke.degrade()) slow = 0;
+        }
+        smoke.frame(dt, em);
+      }
+      if (visible && !document.hidden && live()) raf = requestAnimationFrame(frame);
+      return;
+    }
     t += dt;
     let d = 0;
 
@@ -144,11 +161,11 @@ export function initCigarette(stage, { reduceMotion = false } = {}) {
       }] : [];
       smoke.frame(dt, em);
     }
-    if (visible && !document.hidden && mode === 'cig') raf = requestAnimationFrame(frame);
+    if (visible && !document.hidden && live()) raf = requestAnimationFrame(frame);
   }
 
   function kick() {
-    if (!raf && visible && !document.hidden && mode === 'cig' && !reduceMotion) {
+    if (!raf && visible && !document.hidden && live() && !reduceMotion) {
       last = 0;
       raf = requestAnimationFrame(frame);
     }
@@ -169,9 +186,12 @@ export function initCigarette(stage, { reduceMotion = false } = {}) {
 
   return {
     setMode(m) {
+      const changed = m !== mode;
       mode = m;
       if (m !== 'off') stage.dataset.mode = m;
-      if (m === 'cig') kick();
+      if (smoke && changed && m !== 'off') Object.assign(smoke.params, m === 'cig' ? CIG_SMOKE : SMOKE_PRESETS[m]);
+      if (reduceMotion && m !== 'cig' && m !== 'off') alt.still(m);
+      if (live()) kick();
       else if (smoke) smoke.clear();
     },
   };

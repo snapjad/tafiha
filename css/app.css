@@ -219,14 +219,18 @@ a.btn { text-decoration: none; }
   background: radial-gradient(closest-side, rgba(27, 23, 22, .16), rgba(27, 23, 22, 0));
   filter: blur(5px);
 }
-.stage[data-mode='vape'] .shadow { animation: shadow 7s ease-in-out 1.4s infinite; }
-.vape-obj {
-  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
-  animation: drop 1.2s var(--spring) .15s both, float 7s ease-in-out 1.4s infinite;
+.alt { position: absolute; inset: 0; display: none; animation: drop 1.2s var(--spring) .15s both; will-change: transform; }
+.alt img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.alt .on { opacity: 0; }
+.alt .bubbles {
+  position: absolute; opacity: 0; pointer-events: none;
+  background: url('../assets/hero/argileh-bubbles.webp') no-repeat 0 0;
 }
-.stage[data-mode='cig'] .vape-obj,
-.stage[data-mode='vape'] .cig-float,
-.stage[data-mode='vape'] #smoke { display: none; }
+.stage[data-mode='vape'] .alt-vape, .stage[data-mode='argileh'] .alt-argileh { display: block; }
+.stage[data-mode='vape'] .cig-float, .stage[data-mode='argileh'] .cig-float { display: none; }
+.stage[data-mode='argileh'] { aspect-ratio: 5 / 4; }
+.stage[data-mode='argileh'] .shadow { left: 22%; right: 22%; top: 79%; height: 7%; }
+.stage[data-mode='vape'] .shadow { top: 70%; }
 
 .next { margin-top: 2px; }
 .next-row { display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; color: var(--smoke); margin-bottom: 9px; }

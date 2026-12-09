@@ -7,3 +7,7 @@ SECURITY_REVIEW.md
 
 # the Android build copies the app here (scripts/build-app.mjs)
 www/
+
+# hero render scratch
+blender/_frames/
+blender/_log.txt

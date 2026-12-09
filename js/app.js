@@ -82,7 +82,7 @@ function showSync(s) {
 }
 
 let cigarette = null;
-const heroMode = () => (S.primaryHabit(state) === 'vape' ? 'vape' : 'cig');
+const heroMode = () => ({ vape: 'vape', argileh: 'argileh' }[S.primaryHabit(state)] || 'cig');
 
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
