@@ -731,8 +731,12 @@ def build_argileh():
     parts.append(foil)
     random.seed(7)
     coals = []
-    for i, (x, y, rz) in enumerate([(-0.55, 0.22, 14), (0.5, 0.32, -28), (0.02, -0.55, 41)]):
-        c = rounded_box(f"Coal{i}", (0.56, 0.56, 0.5), 0.1, 4, mat_coal(i + 1), loc=(x, y, 12.34))
+    # three coals sitting on the foil, well inside the rim (radius 1.36)
+    for i, (x, y, rz) in enumerate([(-0.52, 0.18, 14), (0.5, 0.28, -28), (0.0, -0.5, 41)]):
+        c = rounded_box(f"Coal{i}", (0.56, 0.56, 0.5), 0.1, 4, mat_coal(i + 1))
+        # the cube's vertices are baked at the world origin: move them round the coal's own centre,
+        # so the small tilt below turns it in place instead of swinging it off the bowl
+        c.location = (x, y, 12.36)
         c.rotation_euler = (math.radians(random.uniform(-6, 6)), math.radians(random.uniform(-6, 6)), math.radians(rz))
         sub = c.modifiers.new("Sub", "SUBSURF")
         sub.levels = 2
