@@ -17,6 +17,7 @@ import * as Onboarding from './onboarding.js';
 import * as Notify from './notify.js';
 import { CLINICS, SOURCE as CLINICS_SOURCE, clinicCount, mapLink } from './clinics.js';
 import { GUIDE, SOURCES as GUIDE_SOURCES } from './guide.js';
+import { CLINIC_NOTES, SOURCE as CLINIC_NOTES_SOURCE } from './clinic-notes.js';
 import { sparkAt, loadSpark, saveSpark } from './sparks.js';
 import * as Track from './track.js';
 import { client as sbClient } from './sb.js';
@@ -360,17 +361,26 @@ function initSparks() {
 
 // the quit guide: pick a topic, open any tip
 function openGuide(topic = 'ready') {
-  const chips = GUIDE.map((g) => `<button type="button" data-topic="${g.id}">${esc(g.title)}</button>`).join('');
-  openSheet(`<h2>دليل الترك</h2>
+  openTopics({ list: GUIDE, topic, title: 'دليل الترك', sources: `المصادر: ${GUIDE_SOURCES}` });
+}
+
+// «من عيادة الإقلاع»: what the quit clinic hands out, in the same topic sheet
+function openClinicNotes(topic = 'visit') {
+  openTopics({ list: CLINIC_NOTES, topic, title: 'من عيادة الإقلاع', sources: `المصدر: ${CLINIC_NOTES_SOURCE}` });
+}
+
+function openTopics({ list, topic, title, sources }) {
+  const chips = list.map((g) => `<button type="button" data-topic="${g.id}">${esc(g.title)}</button>`).join('');
+  openSheet(`<h2>${esc(title)}</h2>
     <p class="sheet-sub">اختار الموضوع اللي بيهمّك هلّق:</p>
     <div class="chips-row clinic-areas" role="group" aria-label="الموضوع">${chips}</div>
     <div class="guide-body" id="guideBody" aria-live="polite"></div>
     <p class="clinic-note">معلومات عامة مش بديل عن الدكتور. قبل أي دوا أو علاج بديل، اسأل دكتور أو صيدلي.</p>
-    <p class="clinic-src">المصادر: ${esc(GUIDE_SOURCES)}</p>
+    <p class="clinic-src">${esc(sources)}</p>
     <button class="btn btn-ink" data-close>تمام</button>`, (sheet) => {
     const body = sheet.querySelector('#guideBody');
     const show = (id) => {
-      const g = GUIDE.find((x) => x.id === id) || GUIDE[0];
+      const g = list.find((x) => x.id === id) || list[0];
       sheet.querySelectorAll('[data-topic]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.topic === g.id)));
       body.innerHTML = (g.intro ? `<p class="guide-intro">${esc(g.intro)}</p>` : '')
         + g.items.map(([t, d], i) => `<details class="guide-item"${i === 0 ? ' open' : ''}><summary>${esc(t)}</summary><p>${esc(d)}</p></details>`).join('');
@@ -1836,6 +1846,7 @@ function start() {
   // newer cards: skip quietly if this page is from before them (an update still arriving)
   if ($('#clinicsBtn')) $('#clinicsBtn').onclick = openClinics;
   if ($('#guideBtn')) $('#guideBtn').onclick = () => openGuide();
+  if ($('#clinicNotesBtn')) $('#clinicNotesBtn').onclick = () => openClinicNotes();
   initSparks();
   $('#planBtn').onclick = () => (state.assessment ? openReport(state.assessment) : intake(state));
   $('#checkinActions')?.addEventListener('click', (ev) => {
