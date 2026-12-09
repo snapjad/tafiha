@@ -103,7 +103,10 @@ try {
   await page.locator('#toastAct').click();
   assert.equal((await stored(page)).nrt.logs.length, 0);
   await page.locator('#gumPackBtn').click();
-  assert.equal((await stored(page)).nrt.packs.length, 2);
+  await page.locator('#boxForm [data-src=buy]').click();
+  await page.locator('#boxForm [name=price]').fill('6');
+  await page.locator('#boxForm button[type=submit]').click();
+  assert.equal((await stored(page)).nrtBoxes.filter((b) => b.kind === 'gum' && b.price === 6).length, 1);
   await page.locator('#patchBtn').click();
   assert.equal((await stored(page)).patch.logs.length, 1);
   await page.locator('#patchBtn').click();
@@ -111,7 +114,9 @@ try {
   await page.locator('#toastAct').click();
   assert.equal((await stored(page)).patch.logs.length, 0, 'Patch toast undoes today');
   await page.locator('#patchPackBtn').click();
-  assert.equal((await stored(page)).patch.packs.length, 2);
+  await page.locator('#boxForm [data-src=free]').click();
+  await page.locator('#boxForm button[type=submit]').click();
+  assert.equal((await stored(page)).nrtBoxes.filter((b) => b.kind === 'patch' && b.free).length, 1, 'A clinic box is stored as free');
   console.log('PASS gum and patch logging, duplicate prevention, undo and pack purchases');
 
   await page.locator('#cravingBtn').click();
@@ -167,18 +172,23 @@ try {
   const gumBefore = (await stored(prep)).nrt.logs.length;
   await prep.locator('#homeGumLog').click();
   assert.equal((await stored(prep)).nrt.logs.length, gumBefore + 1);
-  assert.ok((await prep.locator('#homeGumStock').textContent()).includes('29'));
+  await prep.waitForFunction(() => document.querySelector('#homeGumLeft').textContent.trim() === '29');
   await prep.locator('#toastAct').click();
   assert.equal((await stored(prep)).nrt.logs.length, gumBefore);
   await prep.locator('#homeGumPack').click();
-  assert.ok((await prep.locator('#homeGumStock').textContent()).includes('60'));
+  await prep.locator('#boxForm [data-src=buy]').click();
+  await prep.locator('#boxForm [name=price]').fill('6');
+  await prep.locator('#boxForm button[type=submit]').click();
+  await prep.waitForFunction(() => document.querySelector('#homeGumLeft').textContent.trim() === '60');
   await prep.locator('#homePatchLog').click();
   assert.equal((await stored(prep)).patch.logs.length, 1);
   assert.equal(await prep.locator('#homePatchLog').isDisabled(), true);
-  assert.ok((await prep.locator('#homePatchStock').textContent()).includes('6'));
+  await prep.waitForFunction(() => document.querySelector('#homePatchLeft').textContent.trim() === '6');
   await prep.locator('#toastAct').click();
   await prep.locator('#homePatchPack').click();
-  assert.ok((await prep.locator('#homePatchStock').textContent()).includes('14'));
+  await prep.locator('#boxForm [data-src=free]').click();
+  await prep.locator('#boxForm button[type=submit]').click();
+  await prep.waitForFunction(() => document.querySelector('#homePatchLeft').textContent.trim() === '14');
   for (const type of ['Gum', 'Patch']) {
     await prep.locator(`#home${type}How`).click();
     await prep.locator('.replacement-help a').waitFor();
@@ -193,13 +203,13 @@ try {
   }
   await prep.reload();
   await prep.locator('body:not(.booting)').waitFor();
-  assert.ok((await prep.locator('#homeGumStock').textContent()).includes('60'));
+  await prep.waitForFunction(() => document.querySelector('#homeGumLeft').textContent.trim() === '60');
   const noNrt = structuredClone(initial);
   noNrt.nrt.active = false; noNrt.patch.active = false;
   const empty = await open(noNrt);
   await empty.getByText('ما في بدائل مسجّلة حالياً.', { exact: false }).waitFor();
   await empty.locator('#todaySettings').click();
-  await empty.locator('#setForm').waitFor();
+  await empty.locator('#nrtForm').waitFor();
   console.log('PASS both home replacements before quit day, logging, undo, stock, purchases, instructions, reload and empty-state settings');
   const timed = structuredClone(initial);
   timed.quitAt = now + 2000;

@@ -151,6 +151,7 @@ export function createFromAssessment(a, tx, prev = null) {
     s.nrt.packs = prev.nrt?.packs?.length ? prev.nrt.packs : s.nrt.packs;
     s.patch.logs = prev.patch?.logs || [];
     s.patch.packs = prev.patch?.packs?.length ? prev.patch.packs : s.patch.packs;
+    s.nrtBoxes = prev.nrtBoxes || [];
     s.cravings = prev.cravings || [];
     s.slips = prev.slips || [];
     s.goal = prev.goal || null;
@@ -199,8 +200,7 @@ export function journeyMoney(s, now = Date.now()) {
   const units = (s.smokes || []).filter(inRange).length
     + s.slips.filter((x) => !x.reset && inRange(x.at)).reduce((sum, x) => sum + (x.n || 1), 0);
   const tobacco = units * unitCost + (s.tobaccoExpenses || []).filter((x) => inRange(x.at)).reduce((sum, x) => sum + x.cents / 100, 0);
-  const nrt = s.nrt.logs.filter(inRange).length * gumPrice(s)
-    + (s.patch?.logs || []).filter(inRange).length * patchPrice(s);
+  const nrt = boxSpent(s, 'gum', start, now) + boxSpent(s, 'patch', start, now);
   return { gross, tobacco, nrt, net: gross - tobacco - nrt };
 }
 
@@ -227,10 +227,63 @@ export const gumPrice = (s) => s.nrt.packPrice / Math.max(1, s.nrt.packCount);
 
 export const patchPrice = (s) => (s.patch ? s.patch.packPrice / Math.max(1, s.patch.packCount) : 0);
 
-// gum and patches used since the current quit date (a restart starts the count again)
-export function nrtSpent(s) {
-  const gum = s.nrt.active ? s.nrt.logs.filter((t) => t >= s.quitAt).length * gumPrice(s) : 0;
-  const patch = s.patch?.active ? s.patch.logs.filter((t) => t >= s.quitAt).length * patchPrice(s) : 0;
+// ---------------------------------------------------------------- boxes of gum and patches
+// Every box bought (or given free by a quit clinic) is one entry: when, how many pieces, what
+// strength, what it cost. Its price comes off the savings on the day it was bought; pieces
+// taken afterwards only count down the stock. Boxes from before this list existed are bare
+// timestamps in nrt.packs / patch.packs and read with that treatment's price and count.
+export const BOX_KINDS = ['gum', 'patch'];
+const treatmentOf = (s, kind) => (kind === 'patch' ? s.patch : s.nrt);
+
+export function boxes(s, kind) {
+  const t = treatmentOf(s, kind);
+  const own = (s.nrtBoxes || []).filter((b) => b.kind === kind);
+  const seen = new Set(own.map((b) => b.at));
+  const legacy = (t?.packs || []).filter((at) => !seen.has(at)).map((at) => ({
+    at, kind, count: t.packCount, mg: kind === 'gum' ? t.mg : null, price: t.packPrice, free: !(t.packPrice > 0), legacy: true,
+  }));
+  return [...legacy, ...own].sort((a, b) => a.at - b.at);
+}
+
+export function addBox(s, { kind, count, mg = null, price = 0, free = false }, now = Date.now()) {
+  if (!BOX_KINDS.includes(kind) || !Number.isFinite(count) || count < 1 || count > 1000) throw new Error('Invalid box');
+  const cost = free ? 0 : Math.max(0, Math.round((Number(price) || 0) * 100) / 100);
+  let at = now;
+  // the time is the box's id when two phones merge, so no two boxes share one
+  while ((s.nrtBoxes || []).some((b) => b.at === at) || boxes(s, kind).some((b) => b.at === at)) at += 1;
+  const box = { at, kind, count: Math.round(count), mg: Number.isFinite(mg) ? mg : null, price: cost, free: !!free || cost === 0 };
+  (s.nrtBoxes ||= []).push(box);
+  const t = treatmentOf(s, kind);
+  if (t) {
+    // the latest box sets what the cards show and what the next box starts from
+    t.packCount = box.count;
+    t.packPrice = box.price;
+    if (kind === 'gum' && box.mg) t.mg = box.mg;
+  }
+  return box;
+}
+
+export function removeBox(s, kind, at) {
+  const i = (s.nrtBoxes || []).findIndex((b) => b.kind === kind && b.at === at);
+  if (i > -1) { s.nrtBoxes.splice(i, 1); return true; }
+  const t = treatmentOf(s, kind);
+  const j = t?.packs?.indexOf(at) ?? -1;
+  if (j > -1) { t.packs.splice(j, 1); return true; }
+  return false;
+}
+
+// what the boxes bought in a stretch of time cost (free ones cost nothing)
+export function boxSpent(s, kind, from, to = Date.now()) {
+  if (!treatmentOf(s, kind)) return 0;
+  return boxes(s, kind).filter((b) => b.at >= from && b.at <= to && !b.free).reduce((sum, b) => sum + (b.price || 0), 0);
+}
+
+export const boxPieces = (s, kind) => boxes(s, kind).reduce((sum, b) => sum + (b.count || 0), 0);
+
+// gum and patches bought since the current quit date (a restart starts the count again)
+export function nrtSpent(s, now = Date.now()) {
+  const gum = s.nrt.active ? boxSpent(s, 'gum', s.quitAt, now) : 0;
+  const patch = s.patch?.active ? boxSpent(s, 'patch', s.quitAt, now) : 0;
   return gum + patch;
 }
 
@@ -241,7 +294,7 @@ export function patchedToday(s, now = Date.now()) {
 
 export function patchStock(s) {
   if (!s.patch) return 0;
-  return Math.max(0, s.patch.packs.length * s.patch.packCount - s.patch.logs.length);
+  return Math.max(0, boxPieces(s, 'patch') - s.patch.logs.length);
 }
 
 // slips since the current quit date; each one is a cigarette (or a session) smoked
@@ -259,7 +312,7 @@ export function slipCost(s) {
 
 export function money(s, now) {
   const gross = Math.max(0, dailyCost(s) * daysFloat(s, now) - slipCost(s));
-  const nrt = nrtSpent(s);
+  const nrt = nrtSpent(s, now);
   return { gross, nrt, net: gross - nrt };
 }
 
@@ -349,7 +402,7 @@ export function gumToday(s, now = Date.now()) {
 }
 
 export function gumStock(s) {
-  return Math.max(0, s.nrt.packs.length * s.nrt.packCount - s.nrt.logs.length);
+  return Math.max(0, boxPieces(s, 'gum') - s.nrt.logs.length);
 }
 
 export function perDayCounts(list, now = Date.now(), days = 7, pick = (x) => x) {

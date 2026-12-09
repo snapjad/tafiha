@@ -127,15 +127,28 @@
           </section>
 
           <section class="today" id="todayCard" aria-labelledby="todayTitle">
-            <div class="card-head"><h2 class="card-title" id="todayTitle">بدائلي اليوم</h2><span class="spacer"></span><button class="icon-btn" id="todaySettings" aria-label="إعدادات العلكة" title="إعدادات العلكة"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg></button></div>
+            <div class="card-head"><h2 class="card-title" id="todayTitle">بدائلي اليوم</h2><span class="spacer"></span><button class="icon-btn" id="todaySettings" aria-label="إدارة العلكة واللزقات" title="إدارة العلكة واللزقات"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg></button></div>
             <p class="card-sub" id="todayNotice"></p>
-            <div class="replacement" id="homeGum" hidden>
-              <div class="replacement-head"><img class="today-ico" src="assets/icons/gum.webp" alt="" width="400" height="400"><div><h3>علكة النيكوتين <small id="homeGumMg"></small></h3><p id="homeGumUsage"></p><p id="homeGumStock"></p></div></div>
-              <div class="replacement-actions"><button class="btn btn-ink" id="homeGumLog"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>سجّل حبة</button><button class="btn btn-soft" id="homeGumPack">اشتريت علبة</button><button class="btn btn-line" id="homeGumHow">كيف أستخدمها؟</button></div>
+            <div class="rx" id="homeGum" hidden>
+              <div class="rx-head"><img class="today-ico" src="assets/icons/gum.webp" alt="" width="400" height="400"><div class="rx-name"><h3>علكة النيكوتين</h3><span class="rx-tag" id="homeGumMg"></span></div><button type="button" class="rx-how" id="homeGumHow">كيف أستخدمها؟</button></div>
+              <div class="rx-stats">
+                <div class="rx-stat"><b id="homeGumToday">0</b><span id="homeGumTodayLbl">اليوم</span></div>
+                <div class="rx-stat"><b id="homeGumLeft">0</b><span id="homeGumLeftLbl">باقي عندك</span></div>
+                <div class="rx-stat"><b id="homeGumSpent">0</b><span id="homeGumSpentLbl">صرفت</span></div>
+              </div>
+              <div class="rx-bar" aria-hidden="true"><i id="homeGumBar"></i></div>
+              <p class="rx-note" id="homeGumStock"></p>
+              <div class="rx-actions"><button class="btn btn-ink" id="homeGumLog"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>حبة</button><button class="btn btn-soft" id="homeGumPack"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>علبة</button></div>
             </div>
-            <div class="replacement" id="homePatch" hidden>
-              <div class="replacement-head"><img class="today-ico" src="assets/icons/patch.webp" alt="" width="400" height="400"><div><h3>لزقة النيكوتين</h3><p id="homePatchUsage"></p><p id="homePatchStock"></p></div></div>
-              <div class="replacement-actions"><button class="btn btn-ink" id="homePatchLog">سجّل لزقة</button><button class="btn btn-soft" id="homePatchPack">اشتريت علبة</button><button class="btn btn-line" id="homePatchHow">كيف أستخدمها؟</button></div>
+            <div class="rx" id="homePatch" hidden>
+              <div class="rx-head"><img class="today-ico" src="assets/icons/patch.webp" alt="" width="400" height="400"><div class="rx-name"><h3>لزقة النيكوتين</h3><span class="rx-tag" id="homePatchMg"></span></div><button type="button" class="rx-how" id="homePatchHow">كيف أستخدمها؟</button></div>
+              <div class="rx-stats">
+                <div class="rx-stat"><b class="word" id="homePatchToday">لسّا</b><span>لزقة اليوم</span></div>
+                <div class="rx-stat"><b id="homePatchLeft">0</b><span id="homePatchLeftLbl">باقي عندك</span></div>
+                <div class="rx-stat"><b id="homePatchSpent">0</b><span id="homePatchSpentLbl">صرفت</span></div>
+              </div>
+              <p class="rx-note" id="homePatchStock"></p>
+              <div class="rx-actions"><button class="btn btn-ink" id="homePatchLog">حطيت لزقة</button><button class="btn btn-soft" id="homePatchPack"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>علبة</button></div>
             </div>
           </section>
 

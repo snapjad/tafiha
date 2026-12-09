@@ -18,7 +18,7 @@ const CONFIG = {
   patch: (s) => (s.patch ? strip(s.patch) : null),
 };
 const NUMS = ['nrt.logs', 'nrt.packs', 'patch.logs', 'patch.packs', 'smokes', 'checkins'];
-const OBJS = ['cravings', 'slips', 'deposits', 'tobaccoExpenses'];
+const OBJS = ['cravings', 'slips', 'deposits', 'tobaccoExpenses', 'nrtBoxes'];
 
 // Equal as saved JSON: Postgres JSONB can reorder object keys, and saving drops
 // fields that are undefined (a cigarette-only journey has some in its vape and

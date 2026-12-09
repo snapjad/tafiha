@@ -295,26 +295,54 @@ function openDepositHistory() {
   });
 }
 
-// Show both registered replacements, including before the quit date.
+// Show both registered replacements, including before the quit date: a small dashboard each.
+const moneyTxt = (v) => S.fmtMoney(v);
+function rxSpent(kind) {
+  const list = S.boxes(state, kind).filter((x) => x.at >= S.journeyStart(state));
+  const spent = S.boxSpent(state, kind, S.journeyStart(state));
+  if (list.length && !spent) return { v: 'ببلاش', lbl: 'من العيادة', free: true };
+  return { v: moneyTxt(spent), lbl: 'دينار صرفت', free: false };
+}
 function renderToday() {
   const n = state.nrt;
   const p = state.patch;
   $('#homeGum').hidden = !n?.active;
   $('#homePatch').hidden = !p?.active;
   $('#todayNotice').textContent = !n?.active && !p?.active
-    ? 'ما في بدائل مسجّلة حالياً. إذا بتستخدم بديل، أضفه من إعدادات البدائل حسب نشرة منتجك.'
-    : 'المخزون حسب العلب والاستخدام المسجّلين. التسجيل مش توصية بأخذ جرعة؛ اتبع نشرة منتجك وتوجيه الصيدلي.';
+    ? 'ما في بدائل مسجّلة حالياً. إذا بتستعمل علكة أو لزقات، شغّلها من زر الإعدادات.'
+    : 'سعر العلبة بينخصم من توفيرك يوم ما تشتريها، والعلبة اللي من العيادة ببلاش. التسجيل مش توصية بجرعة؛ اتبع نشرة منتجك.';
   if (n?.active) {
+    const today = S.gumToday(state);
+    const left = S.gumStock(state);
+    const sp = rxSpent('gum');
     $('#homeGumMg').textContent = `${n.mg} ملغ`;
-    $('#homeGumUsage').textContent = `سجّلت اليوم ${S.gumToday(state)} حبة · الحد المسجّل ${n.dailyMax}`;
-    $('#homeGumStock').textContent = n.packs.length ? `المتبقي عندك: ${S.gumStock(state)} حبة` : 'ما في علب مسجّلة؛ أضف العلبة لحساب المتبقي.';
+    setNum($('#homeGumToday'), today);
+    $('#homeGumTodayLbl').textContent = `اليوم من ${n.dailyMax}`;
+    setNum($('#homeGumLeft'), left);
+    $('#homeGumLeftLbl').textContent = `${S.word(left, 'حبة', 'حبات')} باقية`;
+    $('#homeGumSpent').textContent = sp.v;
+    $('#homeGumSpent').classList.toggle('word', sp.free);
+    $('#homeGumSpentLbl').textContent = sp.lbl;
+    $('#homeGumBar').style.setProperty('--p', Math.min(1, today / Math.max(1, n.dailyMax)).toFixed(3));
+    $('#homeGumBar').parentElement.classList.toggle('over', today >= n.dailyMax);
+    $('#homeGumStock').textContent = !S.boxes(state, 'gum').length ? 'سجّل العلبة اللي معك حتى نعدّلك الباقي.'
+      : today >= n.dailyMax ? 'وصلت الحد اليومي المسجّل. راجع نشرة منتجك.' : left <= 5 ? 'العلبة قرّبت تخلص.' : '';
   }
   if (p?.active) {
     const done = S.patchedToday(state);
-    $('#homePatchUsage').textContent = done ? 'سجّلت لزقة اليوم' : 'لسّه ما سجّلت لزقة اليوم';
-    $('#homePatchStock').textContent = p.packs.length ? `المتبقي عندك: ${S.patchStock(state)} لزقة` : 'ما في علب مسجّلة؛ أضف العلبة لحساب المتبقي.';
+    const left = S.patchStock(state);
+    const sp = rxSpent('patch');
+    const last = S.boxes(state, 'patch').filter((x) => x.mg).pop();
+    $('#homePatchMg').textContent = last ? `${last.mg} ملغ` : `${p.hours} ساعة`;
+    $('#homePatchToday').textContent = done ? 'حطيتها ✓' : 'لسّا';
+    setNum($('#homePatchLeft'), left);
+    $('#homePatchLeftLbl').textContent = `${S.word(left, 'لزقة', 'لزقات')} باقية`;
+    $('#homePatchSpent').textContent = sp.v;
+    $('#homePatchSpent').classList.toggle('word', sp.free);
+    $('#homePatchSpentLbl').textContent = sp.lbl;
+    $('#homePatchStock').textContent = !S.boxes(state, 'patch').length ? 'سجّل العلبة اللي معك حتى نعدّلك الباقي.' : left <= 2 ? 'العلبة قرّبت تخلص.' : '';
     $('#homePatchLog').disabled = done;
-    $('#homePatchLog').textContent = done ? 'مسجّلة اليوم' : 'سجّل لزقة';
+    $('#homePatchLog').textContent = done ? 'حطيتها اليوم ✓' : 'حطيت لزقة';
   }
 }
 
@@ -730,78 +758,123 @@ function logGum(btn) {
   });
 }
 
-// The gum on its own short sheet: the pieces logged today (each can be removed),
-// the packs, and the gum's settings. Nothing in it opens the keyboard by itself.
-function openGum() {
-  const n = state.nrt;
-  const timeAr = (t) => new Date(t).toLocaleTimeString('ar-JO-u-nu-latn', { hour: 'numeric', minute: '2-digit' });
-  const opt = (v) => `<option value="${v}" ${n.mg == v ? 'selected' : ''}>${v} ملغ</option>`;
-  const field = (label, name, value, step) =>
-    `<label class="field">${label}<input type="number" inputmode="decimal" min="0" step="${step}" name="${name}" value="${esc(value)}"></label>`;
+const PATCH_MG = [21, 14, 7, 25, 15, 10];
+const dayAr = (t) => new Date(t).toLocaleDateString('ar-JO-u-nu-latn', { day: 'numeric', month: 'long' });
+const timeAr = (t) => new Date(t).toLocaleTimeString('ar-JO-u-nu-latn', { hour: 'numeric', minute: '2-digit' });
+const refreshNrt = () => { persist(); renderNRT(); renderPatch(); renderStats(); renderToday(); };
+
+// a new box: from the pharmacy (its price comes off the savings today) or free from a quit clinic
+function openBox(kind, after) {
+  const gum = kind === 'gum';
+  const t = gum ? state.nrt : state.patch;
+  const prev = S.boxes(state, kind).pop();
+  const free0 = prev ? prev.free : false;
+  const mg0 = prev?.mg || (gum ? t.mg : t.steps?.[0]?.mg) || (gum ? 4 : 21);
+  const mgs = gum ? [2, 4] : PATCH_MG;
   openSheet(`
-    <h2>علكة النيكوتين</h2>
-    <p class="lead">سجّلت حبة بالغلط؟ شيلها من هون. وعدّل العلب والسعر براحتك.</p>
-    <form class="form gum-form" id="gumForm" novalidate>
-      <div class="toggles"><label><input type="checkbox" name="active" ${n.active ? 'checked' : ''}><span>بستعمل علكة</span></label></div>
-      <div class="habit-fields" data-h="gum" ${n.active ? '' : 'data-off'}>
-        <fieldset class="fs"><legend>حبات اليوم</legend><ul class="gum-logs" id="gumLogs"></ul></fieldset>
+    <h2>${gum ? 'علبة علكة جديدة' : 'علبة لزقات جديدة'}</h2>
+    <form class="form box-form" id="boxForm" novalidate>
+      <div class="seg" role="radiogroup" aria-label="من وين جبتها">
+        <button type="button" role="radio" data-src="buy" aria-checked="${!free0}">من الصيدلية</button>
+        <button type="button" role="radio" data-src="free" aria-checked="${free0}">من عيادة الإقلاع</button>
+      </div>
+      <label class="field" id="boxPriceF">قديش دفعت؟ (دينار)<input type="number" inputmode="decimal" min="0" step="0.25" name="price" value="${esc(prev && !prev.free ? prev.price : t.packPrice || '')}"></label>
+      <div class="row2">
+        <label class="field">${gum ? 'كم حبة بالعلبة؟' : 'كم لزقة بالعلبة؟'}<input type="number" inputmode="numeric" min="1" step="1" name="count" value="${esc(prev?.count || t.packCount || (gum ? 30 : 7))}"></label>
+        <label class="field">التركيز<select name="mg">${mgs.map((v) => `<option value="${v}" ${v == mg0 ? 'selected' : ''}>${v} ملغ</option>`).join('')}</select></label>
+      </div>
+      <p class="box-hint" id="boxHint"></p>
+      <div class="sheet-actions">
+        <button class="btn btn-red" type="submit">أضف العلبة</button>
+        <button class="btn btn-soft" type="button" data-close>سكّر</button>
+      </div>
+    </form>`, (sheet) => {
+    const f = $('#boxForm', sheet);
+    let free = free0;
+    const show = () => {
+      sheet.querySelectorAll('[data-src]').forEach((b) => b.setAttribute('aria-checked', String((b.dataset.src === 'free') === free)));
+      $('#boxPriceF', sheet).hidden = free;
+      $('#boxHint', sheet).textContent = free ? 'ببلاش، فما رح تأثر على توفيرك.' : 'سعرها بينخصم من توفيرك اليوم، والحبات بعدها بتنعدّ من الباقي بس.';
+    };
+    sheet.querySelectorAll('[data-src]').forEach((b) => { b.onclick = () => { free = b.dataset.src === 'free'; show(); }; });
+    f.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const count = Math.round(parseFloat(f.elements.count.value));
+      const cost = free ? 0 : price(f, 'price', NaN);
+      if (!(count >= 1 && count <= 1000)) { toast(gum ? 'اكتب كم حبة بالعلبة' : 'اكتب كم لزقة بالعلبة'); return; }
+      if (!free && !Number.isFinite(cost)) { toast('اكتب قديش دفعت، أو اختار «من عيادة الإقلاع»'); return; }
+      S.addBox(state, { kind, count, mg: Number(f.elements.mg.value), price: cost, free: free || cost === 0 });
+      refreshNrt();
+      closeSheet();
+      const left = gum ? S.gumStock(state) : S.patchStock(state);
+      toast(`انضافت العلبة. صار عندك ${left} ${gum ? S.word(left, 'حبة', 'حبات') : S.word(left, 'لزقة', 'لزقات')}`);
+      after?.();
+    });
+    show();
+  });
+}
+
+// gum and patches in one place: switch each on or off, see and remove the boxes and what was
+// logged, and the gum's daily limit. Nothing in it opens the keyboard by itself.
+function openNrt(kind = state.nrt.active || !state.patch?.active ? 'gum' : 'patch') {
+  const gum = kind === 'gum';
+  const t = gum ? state.nrt : state.patch;
+  if (!t) return;
+  openSheet(`
+    <h2>العلكة واللزقات</h2>
+    <div class="seg" role="tablist" aria-label="النوع">
+      <button type="button" role="tab" data-kind="gum" aria-selected="${gum}">علكة</button>
+      <button type="button" role="tab" data-kind="patch" aria-selected="${!gum}" ${state.patch ? '' : 'disabled'}>لزقات</button>
+    </div>
+    <form class="form gum-form" id="nrtForm" novalidate>
+      <div class="toggles"><label><input type="checkbox" name="active" ${t.active ? 'checked' : ''}><span>${gum ? 'بستعمل علكة' : 'بستعمل لزقات'}</span></label></div>
+      <div class="habit-fields" data-h="nrt" ${t.active ? '' : 'data-off'}>
         <fieldset class="fs"><legend>العلب</legend>
-          <p class="gum-stock" id="gumStockLine"></p>
-          <div class="gum-packs">
-            <button type="button" class="btn btn-soft" id="gumPackAdd">اشتريت علبة</button>
-            <button type="button" class="btn btn-line" id="gumPackDel">شيل علبة</button>
-          </div>
+          <ul class="box-list" id="boxList"></ul>
+          <button type="button" class="btn btn-soft" id="boxAdd"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>أضف علبة</button>
         </fieldset>
-        <fieldset class="fs"><legend>العلكة اللي بتستعملها</legend>
-          <div class="row2"><label class="field">التركيز<select name="mg">${opt(2)}${opt(4)}</select></label>${field('الحد اليومي (من العلبة)', 'dailyMax', n.dailyMax, 1)}</div>
-          <div class="row2">${field('سعر العلبة (د.أ، صفر إذا ببلاش)', 'packPrice', n.packPrice, 0.25)}${field('كم حبة بالعلبة', 'packCount', n.packCount, 1)}</div>
-        </fieldset>
+        <fieldset class="fs"><legend>${gum ? 'حبات اليوم' : 'آخر اللزقات'}</legend><ul class="gum-logs" id="gumLogs"></ul></fieldset>
+        ${gum ? `<fieldset class="fs"><legend>الحد اليومي</legend><label class="field">أكثر إشي باليوم (من نشرة العلبة)<input type="number" inputmode="numeric" min="1" step="1" name="dailyMax" value="${esc(t.dailyMax)}"></label></fieldset>` : ''}
       </div>
       <div class="sheet-actions">
         <button class="btn btn-red" type="submit">احفظ</button>
         <button class="btn btn-soft" type="button" data-close>سكّر</button>
       </div>
     </form>`, (sheet) => {
-    const f = $('#gumForm', sheet);
-    const refresh = () => {
-      persist();
-      renderNRT();
-      renderStats();
-      renderToday();
-      const sod = S.startOfDay(Date.now());
-      const today = state.nrt.logs.map((t, i) => ({ t, i })).filter((x) => x.t >= sod).reverse();
-      $('#gumLogs', sheet).innerHTML = today.length
-        ? today.map((x) => `<li><span>حبة الساعة <bdi>${timeAr(x.t)}</bdi></span><button type="button" class="gum-del" data-t="${x.t}">شيلها</button></li>`).join('')
-        : '<li class="gum-empty">ما سجّلت ولا حبة اليوم.</li>';
-      $('#gumStockLine', sheet).textContent = state.nrt.packs.length
-        ? `العلب المسجّلة: ${state.nrt.packs.length} · المتبقي ${S.gumStock(state)} حبة`
-        : 'ما في علب مسجّلة.';
-      $('#gumPackDel', sheet).disabled = !state.nrt.packs.length;
+    const f = $('#nrtForm', sheet);
+    const unit = gum ? 'حبة' : 'لزقة';
+    const fill = () => {
+      const list = S.boxes(state, kind).slice().reverse();
+      $('#boxList', sheet).innerHTML = list.length
+        ? list.map((x) => `<li><span><b>${x.count} ${gum ? S.word(x.count, 'حبة', 'حبات') : S.word(x.count, 'لزقة', 'لزقات')}${x.mg ? ` · ${x.mg} ملغ` : ''}</b><small>${dayAr(x.at)} · ${x.free ? 'ببلاش من العيادة' : `${moneyTxt(x.price)} دينار`}</small></span><button type="button" class="gum-del" data-box="${x.at}">شيلها</button></li>`).join('')
+        : '<li class="gum-empty">ما في علب مسجّلة.</li>';
+      const since = gum ? S.startOfDay(Date.now()) : Date.now() - 7 * S.DAY;
+      const logs = t.logs.filter((x) => x >= since).slice().reverse();
+      $('#gumLogs', sheet).innerHTML = logs.length
+        ? logs.map((x) => `<li><span>${unit} ${gum ? 'الساعة' : ''} <bdi>${gum ? timeAr(x) : `${dayAr(x)} ${timeAr(x)}`}</bdi></span><button type="button" class="gum-del" data-t="${x}">شيلها</button></li>`).join('')
+        : `<li class="gum-empty">${gum ? 'ما سجّلت ولا حبة اليوم.' : 'ما سجّلت لزقات بآخر أسبوع.'}</li>`;
     };
-    $('#gumLogs', sheet).addEventListener('click', (ev) => {
-      const b = ev.target.closest('.gum-del');
-      if (!b) return;
-      const i = state.nrt.logs.lastIndexOf(Number(b.dataset.t));
-      if (i > -1) state.nrt.logs.splice(i, 1);
-      refresh();
-      toast('انشالت الحبة');
+    sheet.querySelectorAll('[data-kind]').forEach((b) => { b.onclick = () => { if (b.dataset.kind !== kind) openNrt(b.dataset.kind); }; });
+    sheet.addEventListener('click', (ev) => {
+      const del = ev.target.closest('.gum-del');
+      if (!del) return;
+      if (del.dataset.box) { S.removeBox(state, kind, Number(del.dataset.box)); toast('انشالت العلبة'); }
+      else { const i = t.logs.lastIndexOf(Number(del.dataset.t)); if (i > -1) t.logs.splice(i, 1); toast(`انشالت ال${unit}`); }
+      refreshNrt();
+      fill();
     });
-    $('#gumPackAdd', sheet).onclick = () => { state.nrt.packs.push(Date.now()); refresh(); toast(`انضافت علبة. صار عندك ${S.gumStock(state)} حبة`); };
-    $('#gumPackDel', sheet).onclick = () => { state.nrt.packs.pop(); refresh(); toast('انشالت علبة'); };
-    f.elements.active.onchange = () => sheet.querySelector('[data-h="gum"]').toggleAttribute('data-off', !f.elements.active.checked);
+    $('#boxAdd', sheet).onclick = () => openBox(kind, () => openNrt(kind));
+    f.elements.active.onchange = () => sheet.querySelector('[data-h="nrt"]').toggleAttribute('data-off', !f.elements.active.checked);
     f.addEventListener('submit', (ev) => {
       ev.preventDefault();
-      Object.assign(n, {
-        active: f.elements.active.checked, mg: Number(f.elements.mg.value),
-        dailyMax: num(f, 'dailyMax', state.nrt.dailyMax), packPrice: price(f, 'packPrice', state.nrt.packPrice),
-        packCount: Math.round(num(f, 'packCount', state.nrt.packCount)),
-      });
+      t.active = f.elements.active.checked;
+      if (gum) t.dailyMax = Math.round(num(f, 'dailyMax', t.dailyMax));
       persist();
       closeSheet();
       renderAll();
-      toast('انحفظت إعدادات العلكة');
+      toast(gum ? 'انحفظت إعدادات العلكة' : 'انحفظت إعدادات اللزقات');
     });
-    refresh();
+    fill();
   });
 }
 
@@ -1163,8 +1236,8 @@ function openSettings() {
           <div class="row2">${field('كم راس بالأسبوع', 'argileh_perWeek', h.argileh.perWeek, 1)}${field('سعر الراس (د.أ)', 'argileh_price', h.argileh.price, 0.25)}</div>
         </div>
       </fieldset>
-      <fieldset class="fs"><legend>علكة النيكوتين</legend>
-        <button type="button" class="btn btn-soft" id="openGum">إعدادات العلكة</button>
+      <fieldset class="fs"><legend>البدائل</legend>
+        <button type="button" class="btn btn-soft" id="openGum">العلكة واللزقات</button>
       </fieldset>
       <div class="sheet-actions">
         <button class="btn btn-red" type="submit">احفظ</button>
@@ -1180,7 +1253,7 @@ function openSettings() {
       if (m) sheet.querySelector(`[data-h="${m[1]}"]`)?.toggleAttribute('data-off', !ev.target.checked);
       if (ev.target.name === 'vape_kind') sheet.querySelector('[data-puffs]').hidden = ev.target.value !== 'disposable';
     });
-    $('#openGum', sheet).onclick = () => openGum();
+    $('#openGum', sheet).onclick = () => openNrt();
     $('#retake', sheet).onclick = () => { closeSheet(); setTimeout(() => intake(state), 350); };
     const reset = $('#resetAll', sheet);
     if (reset) reset.onclick = () => {
@@ -1818,31 +1891,19 @@ function start() {
     b.innerHTML = label;
   };
   $('#gumBtn').onclick = (ev) => logGum(ev.currentTarget);
-  $('#todaySettings').onclick = openGum;
+  $('#todaySettings').onclick = () => openNrt();
   $('#savingsDate').onclick = openSettings;
   $('#homeGumLog').onclick = (ev) => logGum(ev.currentTarget);
   $('#homePatchLog').onclick = logPatch;
   $('#homeGumHow').onclick = () => openReplacementHelp('gum');
   $('#homePatchHow').onclick = () => openReplacementHelp('patch');
-  $('#homeGumPack').onclick = () => $('#gumPackBtn').click();
-  $('#homePatchPack').onclick = () => $('#patchPackBtn').click();
-  $('#gumPackBtn').onclick = () => {
-    state.nrt.packs.push(Date.now());
-    persist();
-    renderNRT();
-    toast(`انضافت علبة. صار عندك ${S.gumStock(state)} حبة`);
-    renderToday();
-  };
+  $('#homeGumPack').onclick = () => openBox('gum');
+  $('#homePatchPack').onclick = () => openBox('patch');
+  $('#gumPackBtn').onclick = () => openBox('gum');
   $('#patchBtn').onclick = logPatch;
   $('#cutBtn').onclick = logCut;
   $('#reviewPlanBtn').onclick = () => intake(state);
-  $('#patchPackBtn').onclick = () => {
-    state.patch.packs.push(Date.now());
-    persist();
-    renderPatch();
-    toast(`انضافت علبة. صار عندك ${S.patchStock(state)} لزقة`);
-    renderToday();
-  };
+  $('#patchPackBtn').onclick = () => openBox('patch');
   // newer cards: skip quietly if this page is from before them (an update still arriving)
   if ($('#clinicsBtn')) $('#clinicsBtn').onclick = openClinics;
   if ($('#guideBtn')) $('#guideBtn').onclick = () => openGuide();

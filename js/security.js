@@ -83,6 +83,11 @@ export function assertState(s) {
       fields(item, 'gum reset', (v) => typeof v === 'boolean');
     }
   }
+  if (s.nrtBoxes != null) {
+    list(s.nrtBoxes, (v) => object(v) && Number.isSafeInteger(v.at) && v.at > 0 && ['gum', 'patch'].includes(v.kind)
+      && Number.isInteger(v.count) && v.count >= 1 && v.count <= 1000 && number(v.price) && v.price >= 0 && v.price <= 1000
+      && typeof v.free === 'boolean' && (v.mg == null || number(v.mg)));
+  }
   if (s.goal != null) requireValue(object(s.goal) && text(s.goal.title) && number(s.goal.amount));
   if (s.savingsCarryCents != null) requireValue(Number.isSafeInteger(s.savingsCarryCents) && s.savingsCarryCents >= 0);
   if (s.deposits != null) {

@@ -4,7 +4,12 @@ import * as S from '../js/store.js';
 import { merge, snapshot, touch } from '../js/merge.js';
 import { assertState } from '../js/security.js';
 const now = 1700000000000;
-const journey = () => S.createState({ quitAt: now - 3 * S.DAY, nrt: { logs: [now - 1000], mg: 4 } });
+// three days off cigarettes (8.55) with one 0.20 box of gum bought on the way: 8.35
+const journey = () => {
+  const s = S.createState({ quitAt: now - 3 * S.DAY, nrt: { logs: [now - 1000], mg: 4, packs: [] } });
+  S.addBox(s, { kind: 'gum', count: 1, mg: 4, price: 0.2 }, now - 2000);
+  return s;
+};
 
 test('net savings grows with time; deposits only lower the amount due', () => {
   const s = journey();
@@ -12,8 +17,10 @@ test('net savings grows with time; deposits only lower the amount due', () => {
   S.addDeposit(s, { cents: 285, at: now }, now);
   assert.deepEqual(S.savings(s, now), { earnedCents: 835, depositedCents: 285, dueCents: 550, aheadCents: 0 });
   assert.equal(S.savings(s, now + S.DAY).dueCents, 835);
-  s.nrt.logs.push(now);
+  S.addBox(s, { kind: 'gum', count: 1, mg: 4, price: 0.2 }, now);
   assert.equal(S.savings(s, now).earnedCents, 815, 'Nicotine replacement remains deducted');
+  s.nrt.logs.push(now);
+  assert.equal(S.savings(s, now).earnedCents, 815, 'A piece from a box already paid for costs nothing more');
 });
 
 test('money parsing accepts Arabic digits without floating-point rounding or partial inputs', () => {
@@ -64,9 +71,24 @@ test('legacy journeys start with no deposits and malformed records fail validati
   assert.throws(() => assertState(s));
 });
 
-test('free gum (price zero) gives the gum money back to the savings', () => {
+test('a free box from the quit clinic leaves the savings alone', () => {
   const s = journey();
   assert.equal(S.savings(s, now).earnedCents, 835);
-  s.nrt.packPrice = 0;
-  assert.equal(S.savings(s, now).earnedCents, 855);
+  S.addBox(s, { kind: 'gum', count: 30, mg: 4, free: true, price: 6 }, now);
+  assert.equal(S.savings(s, now).earnedCents, 835);
+  assert.equal(S.boxes(s, 'gum').at(-1).price, 0);
+  assert.doesNotThrow(() => assertState(s));
+});
+
+test('boxes from two phones merge, and a removed box stays removed', () => {
+  const a = journey(), b = structuredClone(a);
+  S.addBox(a, { kind: 'patch', count: 7, mg: 21, price: 12 }, now);
+  S.addBox(b, { kind: 'gum', count: 30, mg: 2, free: true }, now + 5);
+  let snap = snapshot(a);
+  const gone = a.nrtBoxes[0].at;
+  S.removeBox(a, 'gum', gone);
+  touch(a, snap, now + 10);
+  const c = merge(a, b);
+  assert.deepEqual(c.nrtBoxes.map((x) => x.kind), ['patch', 'gum']);
+  assert.throws(() => assertState({ ...c, nrtBoxes: [{ at: 1, kind: 'gum', count: 0, price: 1, free: false }] }));
 });
