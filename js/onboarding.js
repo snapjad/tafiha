@@ -1,6 +1,13 @@
 // طفّيها — the first-launch welcome (design: Claude Design «Tafiha Onboarding», 6 screens).
 // Shown once, before the interview. «اسأل دكتور» appears only while the service is switched
 // on in the admin area. Resolves 'start' (go to the interview) or 'login' («عندي حساب»).
+import { tr, EN, LANG, setLang } from './i18n.js';
+
+// in English the screens run left to right, so every move along the track is mirrored
+const DIR = EN ? -1 : 1;
+// the other language, offered on the last welcome screen
+const LANG_BTN = `<button class="intro-lang-btn" type="button" data-lang="${EN ? 'ar' : 'en'}" lang="${EN ? 'ar' : 'en'}">${EN ? 'العربية' : 'English'}</button>`;
+
 const SEEN = 'tafiha.intro';
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -52,17 +59,17 @@ function single() {
   const hero = screens(false)[0];
   return [{
     ...hero, last: true,
-    title: 'أهلاً فيك بطفّيها',
-    sub: 'سجاير، فيب، أو أرجيلة؟ بنطفّيها سوا، ببلاش.',
-    points: ['خطة ترك على مقاسك بعد أسئلة سريعة', 'زر «عندي رغبة» للحظات الصعبة', 'عدّاد لأيامك والمصاري اللي وفّرتها'],
+    title: tr('أهلاً فيك بطفّيها', 'Welcome to Tafiha'),
+    sub: tr('سجاير، فيب، أو أرجيلة؟ بنطفّيها سوا، ببلاش.', 'Cigarettes, vape or shisha? We’ll quit it together, for free.'),
+    points: [tr('خطة ترك على مقاسك بعد أسئلة سريعة', 'A quit plan made for you after a few quick questions'), tr('زر «عندي رغبة» للحظات الصعبة', 'A “Craving” button for the hard moments'), tr('عدّاد لأيامك والمصاري اللي وفّرتها', 'A counter for your days and the money you’ve saved')],
   }];
 }
 
 function screens(consult) {
   const list = [
     {
-      id: 'welcome', dark: true, title: 'أهلاً فيك بطفّيها',
-      sub: 'سجاير، فيب، أو أرجيلة؟ بنطفّيها سوا، خطوة خطوة.',
+      id: 'welcome', dark: true, title: tr('أهلاً فيك بطفّيها', 'Welcome to Tafiha'),
+      sub: tr('سجاير، فيب، أو أرجيلة؟ بنطفّيها سوا، خطوة خطوة.', 'Cigarettes, vape or shisha? We’ll quit it together, step by step.'),
       body: `
         <div class="mark3d intro-hero-wrap">
         <svg class="intro-hero" viewBox="226 -200 160 216" width="220" height="297" aria-hidden="true">
@@ -76,103 +83,103 @@ function screens(consult) {
         </svg>
         ${MARK3D}
         </div>
-        <div class="intro-kinds"><figure><img src="assets/icons/cig.webp" alt="" width="76" height="76"><figcaption>سجاير</figcaption></figure><figure><img src="assets/icons/vape.webp" alt="" width="76" height="76"><figcaption>فيب</figcaption></figure><figure><img src="assets/icons/hookah.webp" alt="" width="76" height="76"><figcaption>أرجيلة</figcaption></figure></div>`,
+        <div class="intro-kinds"><figure><img src="assets/icons/cig.webp" alt="" width="76" height="76"><figcaption>${tr('سجاير', 'Cigarettes')}</figcaption></figure><figure><img src="assets/icons/vape.webp" alt="" width="76" height="76"><figcaption>${tr('فيب', 'Vape')}</figcaption></figure><figure><img src="assets/icons/hookah.webp" alt="" width="76" height="76"><figcaption>${tr('أرجيلة', 'Shisha')}</figcaption></figure></div>`,
     },
     {
-      id: 'plan', title: 'خطة إلك إنت',
-      sub: 'أسئلة متل عيادة الإقلاع، وبالآخر بتاخد تقرير وخطة على قدّك.',
+      id: 'plan', title: tr('خطة إلك إنت', 'A plan just for you'),
+      sub: tr('أسئلة متل عيادة الإقلاع، وبالآخر بتاخد تقرير وخطة على قدّك.', 'Questions like a quit clinic’s, and at the end you get a report and a plan that fits you.'),
       body: `
         <div class="intro-card intro-report">
-          <div class="intro-card-head"><b>تقريرك وخطتك</b>${mark(25)}</div>
+          <div class="intro-card-head"><b>${tr('تقريرك وخطتك', 'Your report and plan')}</b>${mark(25)}</div>
           <dl>
-            <div><dt>مستوى الاعتماد</dt><dd>متوسط <span class="intro-level" aria-hidden="true"><i></i><i></i><i></i></span></dd></div>
-            <div><dt>الطريقة</dt><dd>توقف مباشر بيوم محدد</dd></div>
-            <div><dt>العلاج البديل</dt><dd>علكة نيكوتين 4mg</dd></div>
-            <div><dt>يوم الطفي</dt><dd class="ember">الخميس</dd></div>
+            <div><dt>${tr('مستوى الاعتماد', 'Dependence level')}</dt><dd>${tr('متوسط', 'Moderate')} <span class="intro-level" aria-hidden="true"><i></i><i></i><i></i></span></dd></div>
+            <div><dt>${tr('الطريقة', 'Method')}</dt><dd>${tr('توقف مباشر بيوم محدد', 'Stop completely on a set day')}</dd></div>
+            <div><dt>${tr('العلاج البديل', 'Nicotine replacement')}</dt><dd>${tr('علكة نيكوتين 4mg', 'Nicotine gum 4 mg')}</dd></div>
+            <div><dt>${tr('يوم الطفي', 'Quit day')}</dt><dd class="ember">${tr('الخميس', 'Thursday')}</dd></div>
           </dl>
-          <span class="intro-pill">${I.download}نزّل التقرير PDF</span>
+          <span class="intro-pill">${I.download}${tr('نزّل التقرير PDF', 'Download the PDF report')}</span>
         </div>
         <ul class="intro-tips">
-          ${tip(I.timer, 'تقريباً 5 دقايق')}
-          ${tip(I.chat, 'أسئلة عن: قديش بتدخن، أول سيجارة بعد ما تصحى، محاولاتك قبل، صحتك وأدويتك، وشو بيحرّك الرغبة عندك')}
-          ${tip(I.path, 'الطريقة إلك: توقف مباشر، أو تخفيف تدريجي، وعلكة النيكوتين إذا بتناسبك')}
+          ${tip(I.timer, tr('تقريباً 5 دقايق', 'About 5 minutes'))}
+          ${tip(I.chat, tr('أسئلة عن: قديش بتدخن، أول سيجارة بعد ما تصحى، محاولاتك قبل، صحتك وأدويتك، وشو بيحرّك الرغبة عندك', 'Questions about how much you smoke, your first cigarette after waking, your earlier attempts, your health and medicines, and what sets off your cravings'))}
+          ${tip(I.path, tr('الطريقة إلك: توقف مباشر، أو تخفيف تدريجي، وعلكة النيكوتين إذا بتناسبك', 'The method that suits you: stopping at once or cutting down gradually, plus nicotine gum if it suits you'))}
         </ul>`,
     },
     {
-      id: 'wave', title: 'الرغبة موجة، وبتعدّي',
-      sub: 'كبسة وحدة على «عندي رغبة» وبنمرق الموجة سوا.',
+      id: 'wave', title: tr('الرغبة موجة، وبتعدّي', 'A craving is a wave, and it passes'),
+      sub: tr('كبسة وحدة على «عندي رغبة» وبنمرق الموجة سوا.', 'One tap on “Craving” and we ride out the wave together.'),
       body: `
         <div class="intro-card intro-breath-card">
           <div class="intro-breath">
             <i class="intro-breath-ring" aria-hidden="true"></i>
             <i class="intro-breath-fill" aria-hidden="true"></i>
-            <span class="intro-breath-in"><b>شهيق</b><small>4 ثواني</small></span>
-            <span class="intro-breath-out"><b>زفير</b><small>6 ثواني</small></span>
+            <span class="intro-breath-in"><b>${tr('شهيق', 'Breathe in')}</b><small>${tr('4 ثواني', '4 seconds')}</small></span>
+            <span class="intro-breath-out"><b>${tr('زفير', 'Breathe out')}</b><small>${tr('6 ثواني', '6 seconds')}</small></span>
           </div>
           <div class="intro-tabbar" aria-hidden="true">
             ${ico('<use href="#i-home"/>')}${ico('<use href="#i-plan"/>')}
-            <span class="intro-crave"><i></i><small>عندي رغبة</small></span>
+            <span class="intro-crave"><i></i><small>${tr('عندي رغبة', 'Craving')}</small></span>
             ${ico('<use href="#i-body"/>')}${ico('<use href="#i-wins"/>')}
           </div>
         </div>
         <ol class="intro-steps">
-          ${step(1, 'قيّم رغبتك من 1 لـ 10')}
-          ${step(2, 'شو حرّكها؟ (قهوة، توتر، بعد الأكل، مع الشباب…)')}
-          ${step(3, 'خطة لهالموقف بالذات')}
-          ${step(4, 'موجة 3 دقايق بنفس هادي', true)}
-          ${step(5, 'قيّم كمان مرة، وشوف قديش نزلت')}
+          ${step(1, tr('قيّم رغبتك من 1 لـ 10', 'Rate your craving from 1 to 10'))}
+          ${step(2, tr('شو حرّكها؟ (قهوة، توتر، بعد الأكل، مع الشباب…)', 'What set it off? (coffee, stress, after eating, with friends…)'))}
+          ${step(3, tr('خطة لهالموقف بالذات', 'A plan for that exact situation'))}
+          ${step(4, tr('موجة 3 دقايق بنفس هادي', 'A 3-minute wave with calm breathing'), true)}
+          ${step(5, tr('قيّم كمان مرة، وشوف قديش نزلت', 'Rate it again and see how far it dropped'))}
         </ol>`,
     },
     {
-      id: 'days', title: 'كل يوم إلك',
-      sub: 'عدّاد أيامك، وقديش وفّرت، وصحتك كيف عم ترجع.',
+      id: 'days', title: tr('كل يوم إلك', 'Every day counts for you'),
+      sub: tr('عدّاد أيامك، وقديش وفّرت، وصحتك كيف عم ترجع.', 'Your day counter, how much you’ve saved, and how your health is coming back.'),
       body: `
         <div class="intro-card intro-days">
-          <span class="intro-label">صارلك طافيها</span>
-          <div class="intro-clock"><span><b class="big">12</b>يوم</span><span><b>4</b><small>ساعات</small></span><span><b>37</b><small>دقيقة</small></span></div>
+          <span class="intro-label">${tr('صارلك طافيها', 'Smoke-free for')}</span>
+          <div class="intro-clock"><span><b class="big">12</b>${tr('يوم', 'days')}</span><span><b>4</b><small>${tr('ساعات', 'hours')}</small></span><span><b>37</b><small>${tr('دقيقة', 'minutes')}</small></span></div>
           <div class="intro-duo">
-            <div><span><b>34.20</b>دينار</span><small>وفّرت</small></div>
-            <div><b>240</b><small>سيجارة ما دخّنتها</small></div>
+            <div><span><b>34.20</b>${tr('دينار', 'JOD')}</span><small>${tr('وفّرت', 'saved')}</small></div>
+            <div><b>240</b><small>${tr('سيجارة ما دخّنتها', 'cigarettes not smoked')}</small></div>
           </div>
           <div class="intro-mile">
-            <p><span class="intro-mile-ico">${I.medal}</span><span><b>أسبوع:</b> عدّيت أصعب أسبوع. الرغبات بتصير أقصر وأبعد عن بعض.</span></p>
+            <p><span class="intro-mile-ico">${I.medal}</span><span><b>${tr('أسبوع:', '1 week:')}</b> ${tr('عدّيت أصعب أسبوع. الرغبات بتصير أقصر وأبعد عن بعض.', 'You\u2019ve made it through the hardest week. Cravings get shorter and further apart.')}</span></p>
             <i class="intro-bar" style="--p:74%"></i>
-            <small>الإنجاز الجاي: أسبوعين</small>
+            <small>${tr('الإنجاز الجاي: أسبوعين', 'Next milestone: 2 weeks')}</small>
           </div>
         </div>
         <div class="intro-row">
-          <div class="intro-goal"><span>${I.goal}سماعات: 34 من 120 دينار</span><i class="intro-bar" style="--p:28%"></i></div>
-          <span class="intro-share">${I.story}شارك بالستوري</span>
+          <div class="intro-goal"><span>${I.goal}${tr('سماعات: 34 من 120 دينار', 'Headphones: 34 of 120 JOD')}</span><i class="intro-bar" style="--p:28%"></i></div>
+          <span class="intro-share">${I.story}${tr('شارك بالستوري', 'Share to your story')}</span>
         </div>`,
     },
     consult && {
-      id: 'doctor', title: 'اسأل دكتور',
-      sub: 'استشارة مجانية مع دكتور مختص، على التلفون أو بـ Google Meet.',
+      id: 'doctor', title: tr('اسأل دكتور', 'Ask a doctor'),
+      sub: tr('استشارة مجانية مع دكتور مختص، على التلفون أو بـ Google Meet.', 'A free consultation with a specialist doctor, by phone or on Google Meet.'),
       body: `
         <div class="intro-card intro-doctor">
-          <span class="intro-badge">مجانية</span>
-          <div class="intro-doc"><span class="intro-doc-ico">${I.doctor}</span><span><b>دكتور مختص</b><small>بالإقلاع عن التدخين</small></span></div>
-          <div class="intro-ways"><span>${I.phone}اتصال</span><span>${I.video}Google Meet</span></div>
+          <span class="intro-badge">${tr('مجانية', 'Free')}</span>
+          <div class="intro-doc"><span class="intro-doc-ico">${I.doctor}</span><span><b>${tr('دكتور مختص', 'A specialist doctor')}</b><small>${tr('بالإقلاع عن التدخين', 'in stopping smoking')}</small></span></div>
+          <div class="intro-ways"><span>${I.phone}${tr('اتصال', 'Phone call')}</span><span>${I.video}Google Meet</span></div>
         </div>
-        <p class="intro-label strong">كيف بتشتغل</p>
+        <p class="intro-label strong">${tr('كيف بتشتغل', 'How it works')}</p>
         <ol class="intro-steps">
-          ${step(1, 'اطلب استشارة من التطبيق')}
-          ${step(2, 'اختار: اتصال ولا Google Meet، والوقت اللي بيناسبك')}
-          ${step(3, 'الدكتور بيتواصل معك، أو بيبعتلك رابط الـ Meet')}
+          ${step(1, tr('اطلب استشارة من التطبيق', 'Request a consultation in the app'))}
+          ${step(2, tr('اختار: اتصال ولا Google Meet، والوقت اللي بيناسبك', 'Choose a phone call or Google Meet, and a time that suits you'))}
+          ${step(3, tr('الدكتور بيتواصل معك، أو بيبعتلك رابط الـ Meet', 'The doctor contacts you, or sends you the Meet link'))}
         </ol>
-        <p class="intro-note">${I.lock}الدكتور بيشوف ملخص خطتك بس إذا إنت وافقت.</p>`,
+        <p class="intro-note">${I.lock}${tr('الدكتور بيشوف ملخص خطتك بس إذا إنت وافقت.', 'The doctor sees a summary of your plan only if you agree.')}</p>`,
     },
     {
-      id: 'ready', title: 'جاهز؟', sub: 'بتاخد منك 5 دقايق.', last: true,
+      id: 'ready', title: tr('جاهز؟', 'Ready?'), sub: tr('بتاخد منك 5 دقايق.', 'It takes you 5 minutes.'), last: true,
       body: `
         <div class="intro-card intro-timeline">
           ${[
-            'أسئلة سريعة عنك وعن عادتك',
-            'حساب مجاني بإيميلك، حتى تنحفظ خطتك على كل أجهزتك',
-            'تقريرك وخطتك، وبتبلّش',
+            tr('أسئلة سريعة عنك وعن عادتك', 'Quick questions about you and your habit'),
+            tr('حساب مجاني بإيميلك، حتى تنحفظ خطتك على كل أجهزتك', 'A free account with your email, so your plan is saved on all your devices'),
+            tr('تقريرك وخطتك، وبتبلّش', 'Your report and plan, and you begin'),
           ].map((t, i) => `<div class="intro-tl${i === 2 ? ' end' : ''}"><span class="intro-num big${i === 2 ? ' ember' : ''}">${i + 1}</span><span>${t}</span></div>`).join('')}
         </div>
-        ${consult ? `<p class="intro-soft">${I.doctor}ووقت ما بدك، اسأل دكتور مجاناً.</p>` : ''}`,
+        ${consult ? `<p class="intro-soft">${I.doctor}${tr('ووقت ما بدك، اسأل دكتور مجاناً.', 'And whenever you want, ask a doctor for free.')}</p>` : ''}`,
     },
   ];
   return list.filter(Boolean);
@@ -186,13 +193,13 @@ const SNAP = 'transform 380ms cubic-bezier(.2,.8,.2,1)';
 function pageHTML(s, i, list) {
   const dots = list.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('');
   return `
-    <section class="intro-page" data-theme="${s.dark ? 'dark' : 'light'}" data-screen="${s.id}" aria-label="${i + 1} من ${list.length}">
+    <section class="intro-page" data-theme="${s.dark ? 'dark' : 'light'}" data-screen="${s.id}" aria-label="${tr(`${i + 1} من ${list.length}`, `${i + 1} of ${list.length}`)}">
       <div class="intro-screen">
         ${s.dark
-          ? '<div class="intro-brand"><img src="assets/brand/tafiha-logo-transparent-light.svg" alt="طفّيها" width="132" height="76"></div>'
+          ? `<div class="intro-brand"><img src="assets/brand/tafiha-logo-transparent-light.svg" alt="${tr('طفّيها', 'Tafiha')}" width="132" height="76"></div>`
           : `<div class="intro-top">
-              <button class="intro-round" type="button" data-back aria-label="رجوع">${I.back}</button>
-              ${s.last ? '' : '<button class="intro-skip" type="button" data-skip>تخطّي</button>'}
+              <button class="intro-round" type="button" data-back aria-label="${tr('رجوع', 'Back')}">${I.back}</button>
+              ${s.last ? '' : `<button class="intro-skip" type="button" data-skip>${tr('تخطّي', 'Skip')}</button>`}
             </div>`}
         <div class="intro-main">
           ${s.last ? mark(55) : ''}
@@ -205,10 +212,11 @@ function pageHTML(s, i, list) {
         <div class="intro-foot">
           ${list.length > 1 ? `<div class="intro-dots" aria-hidden="true">${dots}</div>` : ''}
           ${s.last
-            ? `<button class="intro-btn" type="button" data-start>${list.length > 1 ? 'ابدأ استشارتك' : 'ابدأ ببلاش'}</button>
-               <button class="intro-btn line" type="button" data-login>عندي حساب</button>
-               <p class="intro-fine">بياناتك إلك. ما في إعلانات، وما منبيعها لحدا.</p>`
-            : `<button class="intro-btn" type="button" data-next>التالي${I.next}</button>`}
+            ? `<button class="intro-btn" type="button" data-start>${list.length > 1 ? tr('ابدأ استشارتك', 'Start your consultation') : tr('ابدأ ببلاش', 'Start for free')}</button>
+               <button class="intro-btn line" type="button" data-login>${tr('عندي حساب', 'I have an account')}</button>
+               <p class="intro-fine">${tr('بياناتك إلك. ما في إعلانات، وما منبيعها لحدا.', 'Your data is yours. No ads, and we never sell it to anyone.')}</p>
+               <div class="intro-lang">${LANG_BTN}</div>`
+            : `<button class="intro-btn" type="button" data-next>${tr('التالي', 'Next')}${I.next}</button>`}
         </div>
       </div>
     </section>`;
@@ -229,7 +237,7 @@ export function run({ consult = false, one = false } = {}) {
     root.className = `intro${RM ? ' still' : ' enter'}`;
     root.setAttribute('role', 'dialog');
     root.setAttribute('aria-modal', 'true');
-    root.setAttribute('aria-label', 'أهلاً فيك بطفّيها');
+    root.setAttribute('aria-label', tr('أهلاً فيك بطفّيها', 'Welcome to Tafiha'));
     root.innerHTML = `<div class="intro-track">${list.map((s, i) => pageHTML(s, i, list)).join('')}</div>`;
     document.body.appendChild(root);
     const track = root.querySelector('.intro-track');
@@ -240,7 +248,7 @@ export function run({ consult = false, one = false } = {}) {
     function place(offset = 0, animate = true) {
       const t = animate && !RM ? SNAP : 'none';
       track.style.transition = t;
-      track.style.transform = `translate3d(${pos * width + offset}px, 0, 0)`;
+      track.style.transform = `translate3d(${DIR * (pos * width + offset)}px, 0, 0)`;
       const f = pos + (width ? offset / width : 0);
       // only the pages next to the current one can be on screen; the rest keep their place
       pages.forEach((p, i) => {
@@ -284,6 +292,7 @@ export function run({ consult = false, one = false } = {}) {
       else if ('skip' in b.dataset) go(last);
       else if ('start' in b.dataset) finish('start');
       else if ('login' in b.dataset) finish('login');
+      else if (b.dataset.lang && b.dataset.lang !== LANG) setLang(b.dataset.lang);
     }, true);
 
     // ---- dragging
@@ -296,7 +305,7 @@ export function run({ consult = false, one = false } = {}) {
     });
     track.addEventListener('pointermove', (ev) => {
       if (!drag || ev.pointerId !== drag.id) return;
-      const dx = ev.clientX - drag.x;
+      const dx = DIR * (ev.clientX - drag.x);
       const dy = ev.clientY - drag.y;
       if (!drag.axis) {
         if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
@@ -324,7 +333,7 @@ export function run({ consult = false, one = false } = {}) {
       if (d.axis !== 'x') return;
       const [t0, x0] = d.trail[0];
       const [t1, x1] = d.trail[d.trail.length - 1];
-      const v = t1 > t0 ? (x1 - x0) / (t1 - t0) : 0; // px per ms; positive = towards the next screen
+      const v = t1 > t0 ? DIR * (x1 - x0) / (t1 - t0) : 0; // px per ms; positive = towards the next screen
       let to = pos;
       if (d.dx > width * 0.22 || (v > 0.35 && d.dx > 0)) to = pos + 1;
       else if (d.dx < -width * 0.22 || (v < -0.35 && d.dx < 0)) to = pos - 1;
@@ -340,8 +349,8 @@ export function run({ consult = false, one = false } = {}) {
     root.addEventListener('dragstart', (ev) => ev.preventDefault());
 
     root.addEventListener('keydown', (ev) => {
-      if (ev.key === 'ArrowLeft') go(pos + 1);
-      else if (ev.key === 'ArrowRight') go(pos - 1);
+      if (ev.key === (EN ? 'ArrowRight' : 'ArrowLeft')) go(pos + 1);
+      else if (ev.key === (EN ? 'ArrowLeft' : 'ArrowRight')) go(pos - 1);
       else if (ev.key === 'Tab') {
         const items = [...pages[pos].querySelectorAll('button')];
         const first = items[0];

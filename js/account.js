@@ -5,6 +5,7 @@
 import { client, configured } from './sb.js';
 import { SUPABASE_URL, SUPABASE_ANON } from './config.js';
 import * as Captcha from './captcha.js';
+import { tr } from './i18n.js';
 import {
   COUNTRIES, country, flag, guessCountry, parsePhone, nationalPart,
   isEmail, passwordOk, passwordProblem, PASSWORD_HINT, authError, latinDigits,
@@ -90,10 +91,10 @@ export function phoneField(id, iso = guessCountry(), national = '') {
     `<option value="${x.iso}" ${x.iso === c.iso ? 'selected' : ''}>${flag(x.iso)} ${x.name}${x.dial ? ` (+${x.dial})` : ''}</option>`).join('');
   return `
     <div class="field">
-      <label for="${id}">رقم تلفونك</label>
+      <label for="${id}">${tr('رقم تلفونك', 'Your phone number')}</label>
       <div class="phone-row" dir="ltr">
         <span class="cc"><span class="cc-view">${flag(c.iso)} ${c.dial ? `+${c.dial}` : '+'}</span>
-          <select aria-label="الدولة" data-cc>${opts}</select></span>
+          <select aria-label="${tr('الدولة', 'Country')}" data-cc>${opts}</select></span>
         <input id="${id}" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20"
           value="${esc(national)}" placeholder="${esc(c.ex)}">
       </div>
@@ -130,14 +131,14 @@ function passField(id, label, autocomplete, hint = '') {
     <div class="field">
       <label for="${id}">${label}</label>
       <span class="pass"><input id="${id}" name="password" type="password" dir="ltr" autocomplete="${autocomplete}" maxlength="72">
-        <button type="button" class="eye" aria-label="أظهر كلمة السر" aria-pressed="false">${EYE}</button></span>
+        <button type="button" class="eye" aria-label="${tr('أظهر كلمة السر', 'Show password')}" aria-pressed="false">${EYE}</button></span>
       ${hint ? `<small>${hint}</small>` : ''}
     </div>`;
 }
 
 const emailField = (id, value = '', locked = false) => `
   <div class="field">
-    <label for="${id}">إيميلك</label>
+    <label for="${id}">${tr('إيميلك', 'Your email')}</label>
     <input id="${id}" name="email" type="email" inputmode="email" dir="ltr" autocomplete="email" maxlength="120" value="${esc(value)}" placeholder="name@example.com"${locked ? ' readonly' : ''}>
   </div>`;
 
@@ -146,13 +147,13 @@ const RESEND_AFTER = 60;
 // After the interview: what the report holds, locked until there's an account (the reason to make one).
 const LOCK = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>';
 const GATE_PREVIEW = `
-  <section class="gate-preview" aria-label="شو بتلاقي بخطتك">
-    <p class="gate-preview-title">${LOCK}<span>شو بتلاقي بخطتك</span></p>
+  <section class="gate-preview" aria-label="${tr('شو بتلاقي بخطتك', 'What\u2019s in your plan')}">
+    <p class="gate-preview-title">${LOCK}<span>${tr('شو بتلاقي بخطتك', 'What\u2019s in your plan')}</span></p>
     <ul>
-      <li><span>مستوى اعتمادك على النيكوتين</span><i aria-hidden="true"></i></li>
-      <li><span>الطريقة المناسبة إلك ويوم الطفي</span><i aria-hidden="true"></i></li>
-      <li><span>العلاج البديل المناسب وكيف تستعمله</span><i aria-hidden="true"></i></li>
-      <li><span>خطتك أسبوع بأسبوع، وتقرير تنزّله</span><i aria-hidden="true"></i></li>
+      <li><span>${tr('مستوى اعتمادك على النيكوتين', 'Your level of nicotine dependence')}</span><i aria-hidden="true"></i></li>
+      <li><span>${tr('الطريقة المناسبة إلك ويوم الطفي', 'The method that suits you, and your quit day')}</span><i aria-hidden="true"></i></li>
+      <li><span>${tr('العلاج البديل المناسب وكيف تستعمله', 'The right nicotine replacement and how to use it')}</span><i aria-hidden="true"></i></li>
+      <li><span>${tr('خطتك أسبوع بأسبوع، وتقرير تنزّله', 'Your plan week by week, and a report to download')}</span><i aria-hidden="true"></i></li>
     </ul>
   </section>`;
 
@@ -184,14 +185,14 @@ export function runAuth(opts = {}) {
     root.className = 'onb auth';
     root.setAttribute('role', 'dialog');
     root.setAttribute('aria-modal', 'true');
-    root.setAttribute('aria-label', 'حسابك');
+    root.setAttribute('aria-label', tr('حسابك', 'Your account'));
     root.innerHTML = `
       <div class="onb-top auth-top">
-        <button class="onb-back" type="button" aria-label="رجوع"><svg class="ico"><use href="#i-arrow" transform="rotate(180 12 12)"/></svg></button>
+        <button class="onb-back" type="button" aria-label="${tr('رجوع', 'Back')}"><svg class="ico"><use href="#i-arrow" transform="rotate(180 12 12)"/></svg></button>
         ${HOME_MODES.includes(mode)
-          ? '<a class="brand" href="./" data-home aria-label="طفّيها، الصفحة الرئيسية"><img class="wordmark" src="assets/brand/tafiha-logo-transparent-dark.svg" alt="" width="84" height="48"></a>'
-          : '<div class="brand"><img class="wordmark" src="assets/brand/tafiha-logo-transparent-dark.svg" alt="طفّيها" width="84" height="48"></div>'}
-        <span class="auth-top-note">كل يوم، خطوة إلك</span>
+          ? `<a class="brand" href="./" data-home aria-label="${tr('طفّيها، الصفحة الرئيسية', 'Tafiha, home page')}"><img class="wordmark" src="assets/brand/tafiha-logo-transparent-dark.svg" alt="" width="84" height="48"></a>`
+          : `<div class="brand"><img class="wordmark" src="assets/brand/tafiha-logo-transparent-dark.svg" alt="${tr('طفّيها', 'Tafiha')}" width="84" height="48"></div>`}
+        <span class="auth-top-note">${tr('كل يوم، خطوة إلك', 'Every day, a step for you')}</span>
       </div>
       <div class="onb-body"></div>`;
     document.body.appendChild(root);
@@ -241,61 +242,61 @@ export function runAuth(opts = {}) {
     }
 
     function heading() {
-      const name = opts.name ? ` يا ${esc(opts.name)}` : '';
-      if (view === 'forgot' && mode === 'password') return ['تغيير كلمة السر', 'بنبعتلك رمز على إيميلك، وبعدها بتختار كلمة سر جديدة.'];
-      if (view === 'forgot') return ['نسيت كلمة السر؟', 'اكتب إيميلك وبنبعتلك رمز ترجع فيه لحسابك.'];
+      const name = opts.name ? tr(` يا ${esc(opts.name)}`, `, ${esc(opts.name)}`) : '';
+      if (view === 'forgot' && mode === 'password') return [tr('تغيير كلمة السر', 'Change password'), tr('بنبعتلك رمز على إيميلك، وبعدها بتختار كلمة سر جديدة.', 'We’ll send a code to your email, then you choose a new password.')];
+      if (view === 'forgot') return [tr('نسيت كلمة السر؟', 'Forgot your password?'), tr('اكتب إيميلك وبنبعتلك رمز ترجع فيه لحسابك.', 'Enter your email and we’ll send you a code to get back into your account.')];
       if (view === 'code') {
         return codeType === 'signup' || mode === 'password'
-          ? [codeType === 'signup' ? 'أكّد إيميلك' : 'تفقد إيميلك', `بعتنالك رمز من 6 أرقام على <b dir="ltr">${esc(email)}</b>. اكتبه هون.`]
-          : ['تفقد إيميلك', `إذا الإيميل مسجّل، بيوصلك رمز من 6 أرقام على <b dir="ltr">${esc(email)}</b>.`];
+          ? [codeType === 'signup' ? tr('أكّد إيميلك', 'Confirm your email') : tr('تفقد إيميلك', 'Check your email'), tr(`بعتنالك رمز من 6 أرقام على <b dir="ltr">${esc(email)}</b>. اكتبه هون.`, `We sent a 6-digit code to <b dir="ltr">${esc(email)}</b>. Enter it here.`)]
+          : [tr('تفقد إيميلك', 'Check your email'), tr(`إذا الإيميل مسجّل، بيوصلك رمز من 6 أرقام على <b dir="ltr">${esc(email)}</b>.`, `If the email is registered, a 6-digit code will arrive at <b dir="ltr">${esc(email)}</b>.`)];
       }
-      if (view === 'newpass') return ['كلمة سر جديدة', 'اختار كلمة سر جديدة لحسابك.'];
-      if (mode === 'gate') return [`خطتك جاهزة${name}`, 'اعمل حساب مجاني حتى تفتحها، وتضل محفوظة على كل أجهزتك، ونمشي معك يوم بيوم.'];
-      if (mode === 'required') return ['رحلتك بتكمّل معك', 'سجّل دخول أو اعمل حساب. بعدها بتختار تضيف رحلتك الموجودة إله.'];
-      return tab === 'login' ? ['أهلاً فيك من جديد', 'خطتك وإنجازاتك بانتظارك.'] : ['بداية جديدة إلك', 'اعمل حسابك المجاني، وبعدها أسئلة سريعة بتطلّعلك خطتك.'];
+      if (view === 'newpass') return [tr('كلمة سر جديدة', 'New password'), tr('اختار كلمة سر جديدة لحسابك.', 'Choose a new password for your account.')];
+      if (mode === 'gate') return [tr(`خطتك جاهزة${name}`, `Your plan is ready${name}`), tr('اعمل حساب مجاني حتى تفتحها، وتضل محفوظة على كل أجهزتك، ونمشي معك يوم بيوم.', 'Create a free account to open it, keep it saved on all your devices, and have us walk with you day by day.')];
+      if (mode === 'required') return [tr('رحلتك بتكمّل معك', 'Your journey continues with you'), tr('سجّل دخول أو اعمل حساب. بعدها بتختار تضيف رحلتك الموجودة إله.', 'Sign in or create an account. Then you can choose to add your existing journey to it.')];
+      return tab === 'login' ? [tr('أهلاً فيك من جديد', 'Welcome back'), tr('خطتك وإنجازاتك بانتظارك.', 'Your plan and your progress are waiting for you.')] : [tr('بداية جديدة إلك', 'A fresh start for you'), tr('اعمل حسابك المجاني، وبعدها أسئلة سريعة بتطلّعلك خطتك.', 'Create your free account, then a few quick questions build your plan.')];
     }
 
     function formHTML() {
       if (view === 'forgot') {
         return `${emailField('au-email', email, mode === 'password')}
           <p class="onb-err" role="alert"></p>
-          <button class="btn btn-red auth-submit" type="submit">ابعتلي الرمز</button>`;
+          <button class="btn btn-red auth-submit" type="submit">${tr('ابعتلي الرمز', 'Send me the code')}</button>`;
       }
       if (view === 'code') {
         return `
           <div class="field">
-            <label for="au-code">الرمز</label>
+            <label for="au-code">${tr('الرمز', 'Code')}</label>
             <input id="au-code" name="code" class="otp-input" dir="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="••••••">
           </div>
-          ${codeType === 'recovery' ? passField('au-pass', 'كلمة السر الجديدة', 'new-password', PASSWORD_HINT) : ''}
+          ${codeType === 'recovery' ? passField('au-pass', tr('كلمة السر الجديدة', 'New password'), 'new-password', PASSWORD_HINT) : ''}
           <p class="onb-err" role="alert"></p>
-          <button class="btn btn-red auth-submit" type="submit">${codeType === 'recovery' ? 'غيّر كلمة السر' : 'تأكيد'}</button>
+          <button class="btn btn-red auth-submit" type="submit">${codeType === 'recovery' ? tr('غيّر كلمة السر', 'Change password') : tr('تأكيد', 'Confirm')}</button>
           <button class="link-btn" type="button" data-resend disabled></button>
-          <p class="auth-note">إذا ما لقيت الرسالة، تفقد مجلد الرسائل غير المرغوبة (Spam).</p>`;
+          <p class="auth-note">${tr('إذا ما لقيت الرسالة، تفقد مجلد الرسائل غير المرغوبة (Spam).', 'If you can\u2019t find the message, check your spam folder.')}</p>`;
       }
       if (view === 'newpass') {
-        return `${passField('au-pass', 'كلمة السر الجديدة', 'new-password', PASSWORD_HINT)}
+        return `${passField('au-pass', tr('كلمة السر الجديدة', 'New password'), 'new-password', PASSWORD_HINT)}
           <p class="onb-err" role="alert"></p>
-          <button class="btn btn-red auth-submit" type="submit">احفظ كلمة السر</button>`;
+          <button class="btn btn-red auth-submit" type="submit">${tr('احفظ كلمة السر', 'Save password')}</button>`;
       }
       if (tab === 'login') {
         return `${emailField('au-email', email)}
-          ${passField('au-pass', 'كلمة السر', 'current-password')}
-          <button class="link-btn" type="button" data-forgot>نسيت كلمة السر؟</button>
+          ${passField('au-pass', tr('كلمة السر', 'Password'), 'current-password')}
+          <button class="link-btn" type="button" data-forgot>${tr('نسيت كلمة السر؟', 'Forgot your password?')}</button>
           <p class="onb-err" role="alert"></p>
-          <button class="btn btn-red auth-submit" type="submit">سجّل دخول</button>`;
+          <button class="btn btn-red auth-submit" type="submit">${tr('سجّل دخول', 'Sign in')}</button>`;
       }
       return `
         <div class="field">
-          <label for="au-name">اسمك</label>
+          <label for="au-name">${tr('اسمك', 'Your name')}</label>
           <input id="au-name" name="name" autocomplete="name" maxlength="40" value="${esc(opts.name || '')}">
         </div>
         ${phoneField('au-phone')}
         ${emailField('au-email', email)}
-        ${passField('au-pass', 'كلمة السر', 'new-password', PASSWORD_HINT)}
+        ${passField('au-pass', tr('كلمة السر', 'Password'), 'new-password', PASSWORD_HINT)}
         <p class="onb-err" role="alert"></p>
-        <button class="btn btn-red auth-submit" type="submit">أنشئ حسابي</button>
-        <p class="auth-legal">بإنشاء الحساب بتوافق على <a href="terms.html" target="_blank" rel="noopener">شروط الاستخدام</a> و<a href="privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>.</p>`;
+        <button class="btn btn-red auth-submit" type="submit">${tr('أنشئ حسابي', 'Create my account')}</button>
+        <p class="auth-legal">${tr('بإنشاء الحساب بتوافق على <a href="terms.html" target="_blank" rel="noopener">شروط الاستخدام</a> و<a href="privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>.', 'By creating an account you agree to the <a href="terms.html" target="_blank" rel="noopener">Terms of Use</a> and the <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.')}</p>`;
     }
 
     function render(dir = 1) {
@@ -307,21 +308,21 @@ export function runAuth(opts = {}) {
       tpl.innerHTML = `
         <div class="onb-step auth-step ${dir < 0 ? 'back' : ''}">
           <div class="auth-hero">
-            <span class="auth-kicker">${main ? 'رحلتك مع طفّيها' : 'حسابك مع طفّيها'}</span>
+            <span class="auth-kicker">${main ? tr('رحلتك مع طفّيها', 'Your journey with Tafiha') : tr('حسابك مع طفّيها', 'Your Tafiha account')}</span>
             <h1 class="q-title">${title}</h1>
             <p class="sub">${sub}</p>
           </div>
           ${main && mode === 'gate' ? GATE_PREVIEW : ''}
           ${main ? `
-            <div class="seg" role="group" aria-label="نوع الدخول" data-tab="${tab}">
-              <button type="button" aria-pressed="${tab === 'signup'}" data-tab="signup">حساب جديد</button>
-              <button type="button" aria-pressed="${tab === 'login'}" data-tab="login">عندي حساب</button>
+            <div class="seg" role="group" aria-label="${tr('نوع الدخول', 'Sign-in type')}" data-tab="${tab}">
+              <button type="button" aria-pressed="${tab === 'signup'}" data-tab="signup">${tr('حساب جديد', 'New account')}</button>
+              <button type="button" aria-pressed="${tab === 'login'}" data-tab="login">${tr('عندي حساب', 'I have an account')}</button>
               <i class="seg-thumb" aria-hidden="true"></i>
             </div>
-            <button class="btn btn-google" type="button" data-google hidden>${G_LOGO}<span>المتابعة مع Google</span></button>
-            <div class="or" data-or hidden><span>أو بالإيميل</span></div>` : ''}
+            <button class="btn btn-google" type="button" data-google hidden>${G_LOGO}<span>${tr('المتابعة مع Google', 'Continue with Google')}</span></button>
+            <div class="or" data-or hidden><span>${tr('أو بالإيميل', 'or with email')}</span></div>` : ''}
           <form class="auth-form" novalidate>${formHTML()}</form>
-          ${main && opts.allowLocal ? '<button class="link-btn auth-local" type="button" data-local>كمّل على هالجهاز</button>' : ''}
+          ${main && opts.allowLocal ? `<button class="link-btn auth-local" type="button" data-local>${tr('كمّل على هالجهاز', 'Continue on this device')}</button>` : ''}
         </div>`;
       const step = tpl.content.firstElementChild;
       const old = body.querySelector('.auth-step');
@@ -347,7 +348,7 @@ export function runAuth(opts = {}) {
           inp.type = show ? 'text' : 'password';
           b.innerHTML = show ? EYE_OFF : EYE;
           b.setAttribute('aria-pressed', String(show));
-          b.setAttribute('aria-label', show ? 'خبّي كلمة السر' : 'أظهر كلمة السر');
+          b.setAttribute('aria-label', show ? tr('خبّي كلمة السر', 'Hide password') : tr('أظهر كلمة السر', 'Show password'));
         };
       });
 
@@ -401,7 +402,7 @@ export function runAuth(opts = {}) {
         const tick = () => {
           left--;
           resend.disabled = left > 0;
-          resend.textContent = left > 0 ? `ما وصلك؟ بتقدر تطلب رمز جديد بعد ${left} ثانية` : 'ابعتلي رمز جديد';
+          resend.textContent = left > 0 ? tr(`ما وصلك؟ بتقدر تطلب رمز جديد بعد ${left} ثانية`, `Didn\u2019t get it? You can ask for a new code in ${left} seconds`) : tr('ابعتلي رمز جديد', 'Send me a new code');
           if (left <= 0) clearInterval(resendTimer);
         };
         tick();
@@ -442,7 +443,7 @@ export function runAuth(opts = {}) {
           el.querySelectorAll('button').forEach((b) => { b.disabled = on; });
           back.disabled = on;
           form.setAttribute('aria-busy', String(on));
-          submit.innerHTML = on ? '<span class="spin" aria-hidden="true"></span><span>لحظة…</span>' : label;
+          submit.innerHTML = on ? `<span class="spin" aria-hidden="true"></span><span>${tr('لحظة…', 'One moment…')}</span>` : label;
         };
         try {
           if (view === 'main' && tab === 'signup') {
@@ -450,9 +451,9 @@ export function runAuth(opts = {}) {
             const phone = readPhone(form);
             email = form.elements.email.value.trim();
             const password = form.elements.password.value;
-            if (!name) return bad('name', 'اكتب اسمك.');
-            if (!phone) return bad('phone', phone === false ? 'رقم التلفون مش مزبوط. اختار دولتك واكتب رقمك.' : 'اكتب رقم تلفونك.');
-            if (!isEmail(email)) return bad('email', 'الإيميل مش مزبوط.');
+            if (!name) return bad('name', tr('اكتب اسمك.', 'Enter your name.'));
+            if (!phone) return bad('phone', phone === false ? tr('رقم التلفون مش مزبوط. اختار دولتك واكتب رقمك.', 'That phone number isn’t valid. Choose your country and enter your number.') : tr('اكتب رقم تلفونك.', 'Enter your phone number.'));
+            if (!isEmail(email)) return bad('email', tr('الإيميل مش مزبوط.', 'That email isn’t valid.'));
             if (!passwordOk(password)) return bad('password', passwordProblem(password));
             busy(true);
             const c = await client();
@@ -474,8 +475,8 @@ export function runAuth(opts = {}) {
           if (view === 'main' && tab === 'login') {
             email = form.elements.email.value.trim();
             const password = form.elements.password.value;
-            if (!isEmail(email)) return bad('email', 'الإيميل مش مزبوط.');
-            if (!password) return bad('password', 'اكتب كلمة السر.');
+            if (!isEmail(email)) return bad('email', tr('الإيميل مش مزبوط.', 'That email isn’t valid.'));
+            if (!password) return bad('password', tr('اكتب كلمة السر.', 'Enter your password.'));
             busy(true);
             const c = await client();
             const { data, error } = await guarded((captchaToken) => c.auth.signInWithPassword({ email, password, options: { captchaToken } }));
@@ -494,7 +495,7 @@ export function runAuth(opts = {}) {
           }
           if (view === 'forgot') {
             email = form.elements.email.value.trim();
-            if (!isEmail(email)) return bad('email', 'الإيميل مش مزبوط.');
+            if (!isEmail(email)) return bad('email', tr('الإيميل مش مزبوط.', 'That email isn’t valid.'));
             busy(true);
             codeType = 'recovery';
             await sendCode();
@@ -506,7 +507,7 @@ export function runAuth(opts = {}) {
           }
           if (view === 'code') {
             const token = latinDigits(form.elements.code.value).replace(/\D/g, '');
-            if (!/^\d{6,8}$/.test(token)) return bad('code', 'اكتب الرمز كامل.');
+            if (!/^\d{6,8}$/.test(token)) return bad('code', tr('اكتب الرمز كامل.', 'Enter the full code.'));
             const password = form.elements.password?.value;
             if (codeType === 'recovery' && !passwordOk(password)) return bad('password', passwordProblem(password));
             busy(true);

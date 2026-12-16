@@ -1,6 +1,7 @@
 // طفّيها — state, persistence and all the numbers the dashboard shows.
 import { assertState } from './security.js';
 import { latinDigits } from './validate.js';
+import { tr, EN } from './i18n.js';
 const KEY = 'tafiha.v1';
 let accountId = null;
 const storageKey = () => accountId ? `${KEY}:${accountId}` : KEY;
@@ -25,46 +26,46 @@ const HOUR = 3600000;
 const MIN = 60000;
 
 export const HABITS = {
-  cig: { label: 'سجاير' },
-  vape: { label: 'فيب' },
-  argileh: { label: 'أرجيلة' },
+  cig: { label: tr('سجاير', 'Cigarettes') },
+  vape: { label: tr('فيب', 'Vape') },
+  argileh: { label: tr('أرجيلة', 'Shisha') },
 };
 
 export const VAPE_KINDS = {
-  disposable: { label: 'جهاز استعمال مرة', unit: 'جهاز' },
-  pod: { label: 'بودات', unit: 'بود' },
-  liquid: { label: 'ليكويد', unit: 'قنينة' },
+  disposable: { label: tr('جهاز استعمال مرة', 'Disposable vape'), unit: tr('جهاز', 'device') },
+  pod: { label: tr('بودات', 'Pods'), unit: tr('بود', 'pod') },
+  liquid: { label: tr('ليكويد', 'E-liquid'), unit: tr('قنينة', 'bottle') },
 };
 
 export const TRIGGERS = [
-  { id: 'coffee', label: 'قهوة' },
-  { id: 'stress', label: 'توتر' },
-  { id: 'friends', label: 'مع الشباب' },
-  { id: 'meal', label: 'بعد الأكل' },
-  { id: 'bored', label: 'ملل' },
-  { id: 'car', label: 'بالسيارة' },
-  { id: 'wake', label: 'أول ما أصحى' },
-  { id: 'other', label: 'غير هيك' },
+  { id: 'coffee', label: tr('قهوة', 'Coffee') },
+  { id: 'stress', label: tr('توتر', 'Stress') },
+  { id: 'friends', label: tr('مع الشباب', 'With friends') },
+  { id: 'meal', label: tr('بعد الأكل', 'After eating') },
+  { id: 'bored', label: tr('ملل', 'Boredom') },
+  { id: 'car', label: tr('بالسيارة', 'In the car') },
+  { id: 'wake', label: tr('أول ما أصحى', 'Right after waking up') },
+  { id: 'other', label: tr('غير هيك', 'Something else') },
 ];
 
 // General guidance from WHO ("health benefits of smoking cessation") and the NHS
 // quit timeline, filtered per habit. `smoke` = only for burnt tobacco
 // (cigarettes, argileh); `vapeOnly` = shown when nothing burnt was used.
 export const MILESTONES = [
-  { id: '20m', at: 20 * MIN, name: '20 دقيقة', text: 'نبض قلبك وضغطك بلّشوا يرجعوا لطبيعتهم.' },
-  { id: '12h', at: 12 * HOUR, name: '12 ساعة', text: 'أول أكسيد الكربون بدمّك رجع لمستواه الطبيعي.', smoke: true },
-  { id: '2d', at: 48 * HOUR, name: 'يومين', text: 'حاسّة الشم والطعم بلّشت تتحسن.', smoke: true },
-  { id: '3d', at: 72 * HOUR, name: '3 أيام', text: 'أعراض الانسحاب عادةً بتكون بأعلى حالاتها، ومن هون بتبلّش تخف.' },
-  { id: '1w', at: 7 * DAY, name: 'أسبوع', text: 'عدّيت أصعب أسبوع. الرغبات بتصير أقصر وأبعد عن بعض.' },
-  { id: '2w-smoke', at: 14 * DAY, name: 'أسبوعين', text: 'دورتك الدموية ورئتك بيبلّشوا يتحسنوا، والمشي والدرج بيصيروا أسهل.', smoke: true },
-  { id: '2w-vape', at: 14 * DAY, name: 'أسبوعين', text: 'نومك وتركيزك بيبلّشوا يرجعوا لطبيعتهم.', vapeOnly: true },
-  { id: '1m', at: 30 * DAY, name: 'شهر', text: 'أغلب أعراض الانسحاب بتكون خفّت كتير أو راحت.' },
-  { id: '3m-smoke', at: 90 * DAY, name: '3 شهور', text: 'السعال وضيق النفس بيبلّشوا يخفّوا ورئتك بتشتغل أحسن.', smoke: true },
-  { id: '3m-vape', at: 90 * DAY, name: '3 شهور', text: 'العادة صارت أضعف بكتير والرغبات صارت نادرة.', vapeOnly: true },
-  { id: '1y-smoke', at: 365 * DAY, name: 'سنة', text: 'خطر أمراض القلب التاجية صار تقريباً نص خطر المدخّن.', smoke: true },
-  { id: '1y-vape', at: 365 * DAY, name: 'سنة', text: 'سنة كاملة بلا فيب. إنت حارس من زمان.', vapeOnly: true },
-  { id: '5y', at: 5 * 365 * DAY, name: '5 سنين', text: 'خطر الجلطة الدماغية بينزل وبيقرب من خطر اللي عمره ما دخّن.', smoke: true },
-  { id: '10y', at: 10 * 365 * DAY, name: '10 سنين', text: 'خطر سرطان الرئة صار تقريباً نص خطر المدخّن.', smoke: true },
+  { id: '20m', at: 20 * MIN, name: tr('20 دقيقة', '20 minutes'), text: tr('نبض قلبك وضغطك بلّشوا يرجعوا لطبيعتهم.', 'Your heart rate and blood pressure have started to return to normal.') },
+  { id: '12h', at: 12 * HOUR, name: tr('12 ساعة', '12 hours'), text: tr('أول أكسيد الكربون بدمّك رجع لمستواه الطبيعي.', 'The carbon monoxide in your blood is back to a normal level.'), smoke: true },
+  { id: '2d', at: 48 * HOUR, name: tr('يومين', '2 days'), text: tr('حاسّة الشم والطعم بلّشت تتحسن.', 'Your senses of smell and taste have started to improve.'), smoke: true },
+  { id: '3d', at: 72 * HOUR, name: tr('3 أيام', '3 days'), text: tr('أعراض الانسحاب عادةً بتكون بأعلى حالاتها، ومن هون بتبلّش تخف.', 'Withdrawal symptoms are usually at their strongest now, and from here they start to ease.') },
+  { id: '1w', at: 7 * DAY, name: tr('أسبوع', '1 week'), text: tr('عدّيت أصعب أسبوع. الرغبات بتصير أقصر وأبعد عن بعض.', 'You\'ve made it through the hardest week. Cravings get shorter and further apart.') },
+  { id: '2w-smoke', at: 14 * DAY, name: tr('أسبوعين', '2 weeks'), text: tr('دورتك الدموية ورئتك بيبلّشوا يتحسنوا، والمشي والدرج بيصيروا أسهل.', 'Your circulation and lungs start to improve, and walking and climbing stairs get easier.'), smoke: true },
+  { id: '2w-vape', at: 14 * DAY, name: tr('أسبوعين', '2 weeks'), text: tr('نومك وتركيزك بيبلّشوا يرجعوا لطبيعتهم.', 'Your sleep and concentration start to return to normal.'), vapeOnly: true },
+  { id: '1m', at: 30 * DAY, name: tr('شهر', '1 month'), text: tr('أغلب أعراض الانسحاب بتكون خفّت كتير أو راحت.', 'Most withdrawal symptoms have eased a lot or gone.') },
+  { id: '3m-smoke', at: 90 * DAY, name: tr('3 شهور', '3 months'), text: tr('السعال وضيق النفس بيبلّشوا يخفّوا ورئتك بتشتغل أحسن.', 'Coughing and shortness of breath start to ease, and your lungs work better.'), smoke: true },
+  { id: '3m-vape', at: 90 * DAY, name: tr('3 شهور', '3 months'), text: tr('العادة صارت أضعف بكتير والرغبات صارت نادرة.', 'The habit is much weaker now, and cravings have become rare.'), vapeOnly: true },
+  { id: '1y-smoke', at: 365 * DAY, name: tr('سنة', '1 year'), text: tr('خطر أمراض القلب التاجية صار تقريباً نص خطر المدخّن.', 'Your risk of coronary heart disease is now about half that of a smoker.'), smoke: true },
+  { id: '1y-vape', at: 365 * DAY, name: tr('سنة', '1 year'), text: tr('سنة كاملة بلا فيب. إنت حارس من زمان.', 'A whole year without vaping. You\'ve been a Guardian for a long time.'), vapeOnly: true },
+  { id: '5y', at: 5 * 365 * DAY, name: tr('5 سنين', '5 years'), text: tr('خطر الجلطة الدماغية بينزل وبيقرب من خطر اللي عمره ما دخّن.', 'Your risk of stroke falls and gets close to that of someone who has never smoked.'), smoke: true },
+  { id: '10y', at: 10 * 365 * DAY, name: tr('10 سنين', '10 years'), text: tr('خطر سرطان الرئة صار تقريباً نص خطر المدخّن.', 'Your risk of lung cancer is now about half that of a smoker.'), smoke: true },
 ];
 
 // Builds a profile from the onboarding answers (and fills anything missing).
@@ -359,8 +360,8 @@ export function avoided(s, now) {
   if (type === 'cig') {
     const units = Math.max(0, h.perDay * d - slipUnits(s));
     return {
-      units, unitLabel: 'سيجارة ما دخّنتها',
-      packs: units / h.packSize, packLabel: 'باكيت ما اشتريتها',
+      units, unitLabel: tr('سيجارة ما دخّنتها', 'cigarettes not smoked'),
+      packs: units / h.packSize, packLabel: tr('باكيت ما اشتريتها', 'packs not bought'),
     };
   }
   if (type === 'vape') {
@@ -368,11 +369,11 @@ export function avoided(s, now) {
     const units = d / Math.max(0.1, h.daysPerUnit);
     const puffs = h.kind === 'disposable' && h.puffs ? units * h.puffs : null;
     return puffs != null
-      ? { units: puffs, unitLabel: 'سحبة ما سحبتها', packs: units, packLabel: `${kind.unit} ما اشتريته` }
-      : { units, unitLabel: `${kind.unit} ما اشتريته`, packs: d * 24, packLabel: 'ساعة بلا فيب' };
+      ? { units: puffs, unitLabel: tr('سحبة ما سحبتها', 'puffs not taken'), packs: units, packLabel: tr(`${kind.unit} ما اشتريته`, `${kind.unit}s not bought`) }
+      : { units, unitLabel: tr(`${kind.unit} ما اشتريته`, `${kind.unit}s not bought`), packs: d * 24, packLabel: tr('ساعة بلا فيب', 'hours without vaping') };
   }
   const heads = Math.max(0, (h.perWeek / 7) * d - slipUnits(s));
-  return { units: heads, unitLabel: 'راس ما شربته', packs: d / 7, packLabel: 'أسبوع بلا أرجيلة' };
+  return { units: heads, unitLabel: tr('راس ما شربته', 'shisha sessions skipped'), packs: d / 7, packLabel: tr('أسبوع بلا أرجيلة', 'weeks without shisha') };
 }
 
 export function milestonesFor(s) {
@@ -427,7 +428,11 @@ export const beaten = (s) => s.cravings.filter((c) => c.outcome === 'beaten').le
 
 // ---------------------------------------------------------------- words
 const few = (n) => n >= 3 && n <= 10;
-export function word(n, one, many) { return few(n) ? many : one; }
+// Arabic counts its nouns one way, English another: word(n, 'يوم', 'أيام', 'day') → 'days' for 3 in English
+export function word(n, one, many, enOne, enMany = enOne && `${enOne}s`) {
+  if (EN && enOne) return n === 1 ? enOne : enMany;
+  return few(n) ? many : one;
+}
 
 function count(n, one, two, many, rest) {
   if (n === 1) return one;
@@ -435,7 +440,20 @@ function count(n, one, two, many, rest) {
   return `${n} ${few(n) ? many : rest}`;
 }
 
+const en = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+function durationEn(ms) {
+  const m = Math.max(1, Math.ceil(ms / MIN));
+  if (m < 60) return en(m, 'minute');
+  const h = Math.floor(m / 60);
+  const rm = m % 60;
+  if (h < 24) return rm && h < 6 ? `${en(h, 'hour')} and ${en(rm, 'minute')}` : en(h, 'hour');
+  const d = Math.floor(h / 24);
+  const rh = h % 24;
+  return rh && d < 7 ? `${en(d, 'day')} and ${en(rh, 'hour')}` : en(d, 'day');
+}
+
 export function duration(ms) {
+  if (EN) return durationEn(ms);
   const m = Math.max(1, Math.ceil(ms / MIN));
   if (m < 60) return count(m, 'دقيقة', 'دقيقتين', 'دقايق', 'دقيقة');
   const h = Math.floor(m / 60);
@@ -450,7 +468,7 @@ export function duration(ms) {
   return rh && d < 7 ? `${ds} و${count(rh, 'ساعة', 'ساعتين', 'ساعات', 'ساعة')}` : ds;
 }
 
-export const DAY_NAMES = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
+export const DAY_NAMES = EN ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
 
 export function fmtMoney(v) {
   return v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });

@@ -4,6 +4,7 @@
 //   Speaking: the guide's real voice comes from the «mentor» function as an mp3 (js/mentor-interview.js)
 //   and plays through one audio element that unlock() opens inside the person's tap, because
 //   phones only play sound a tap started.
+import { EN } from './i18n.js';
 
 const cap = () => globalThis.Capacitor;
 const native = () => !!cap()?.isNativePlatform?.();
@@ -55,7 +56,7 @@ export async function listen() {
     if (perm.speechRecognition !== 'granted') perm = await p.requestPermissions().catch(() => ({}));
     if (perm.speechRecognition !== 'granted') throw Object.assign(new Error('denied'), { code: 'denied' });
     try {
-      const r = await p.start({ language: 'ar-JO', maxResults: 1, partialResults: false, popup: false });
+      const r = await p.start({ language: EN ? 'en-GB' : 'ar-JO', maxResults: 1, partialResults: false, popup: false });
       return String(r?.matches?.[0] || '').trim();
     } catch { return ''; }
   }
@@ -65,7 +66,7 @@ export async function listen() {
     const rec = new Rec();
     webRec = rec;
     // iPhones listen in Saudi Arabic (they have no Jordanian); Chrome knows ar-JO
-    rec.lang = /iPhone|iPad|Macintosh/.test(navigator.userAgent) && !/Chrome/.test(navigator.userAgent) ? 'ar-SA' : 'ar-JO';
+    rec.lang = EN ? 'en-GB' : /iPhone|iPad|Macintosh/.test(navigator.userAgent) && !/Chrome/.test(navigator.userAgent) ? 'ar-SA' : 'ar-JO';
     rec.interimResults = false;
     rec.maxAlternatives = 1;
     let heard = '';

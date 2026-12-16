@@ -261,3 +261,8 @@
   .intro-points { grid-area: points; margin-top: 22px; gap: 12px; }
   .intro-points li { font-size: 17px; }
 }
+
+/* the other language, under the last welcome screen's buttons */
+.intro-lang { display: flex; justify-content: center; }
+.intro-lang-btn { min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: none; color: var(--smoke); font: inherit; font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.intro-lang-btn:focus-visible { outline: 2px solid var(--ember, #e1261c); outline-offset: 2px; }

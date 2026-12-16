@@ -2,6 +2,7 @@
 // Every style is one draw(t) function: the reel plays t from 0 to 10 seconds and the still
 // image is its last frame, so the two always match.
 import * as S from './store.js';
+import { tr, EN } from './i18n.js';
 
 const W = 1080;
 const H = 1920;
@@ -15,9 +16,9 @@ const C = {
 };
 
 export const STYLES = [
-  { id: 'ember', name: 'جمرة' },
-  { id: 'receipt', name: 'فاتورة' },
-  { id: 'stats', name: 'أرقام' },
+  { id: 'ember', name: tr('جمرة', 'Ember') },
+  { id: 'receipt', name: tr('فاتورة', 'Receipt') },
+  { id: 'stats', name: tr('أرقام', 'Numbers') },
 ];
 
 // ---------------------------------------------------------------- helpers
@@ -43,6 +44,9 @@ function loadImg(src) {
 
 function text(g, str, x, y, { font, color, align = 'right', dir = 'rtl', alpha = 1 }) {
   if (alpha <= 0) return;
+  // English cards are the Arabic layout in a mirror: what sat on the right moves to the left
+  if (EN && align !== 'center') { x = W - x; align = align === 'right' ? 'left' : 'right'; }
+  if (EN) dir = 'ltr';
   g.save();
   g.globalAlpha *= alpha;
   g.font = font;
@@ -80,7 +84,7 @@ export function facts(s, mode, now = Date.now()) {
     d: Math.floor(days),
     hours: Math.floor(elapsed / 3600000),
     minutes: Math.floor(elapsed / 60000),
-    free: mode === 'vape' ? 'بدون فيب' : habit === 'argileh' ? 'بدون أرجيلة' : 'بدون دخان',
+    free: mode === 'vape' ? tr('بدون فيب', 'Vape-free') : habit === 'argileh' ? tr('بدون أرجيلة', 'Shisha-free') : tr('بدون دخان', 'Smoke-free'),
     money: Math.max(0, S.savings(s, now).earnedCents / 100),
     units: av.units, unitLabel: av.unitLabel,
     packs: av.packs, packLabel: av.packLabel,
@@ -89,15 +93,17 @@ export function facts(s, mode, now = Date.now()) {
 }
 
 // the big counter reads in days, in hours on the first day, in minutes in the first hour
-const unitWord = (n, one, two, many) => (n === 2 ? two : n === 1 ? one : S.word(n, one, many));
+const unitWord = (n, one, two, many, en) => (EN ? (n === 1 ? en : `${en}s`) : n === 2 ? two : n === 1 ? one : S.word(n, one, many));
 export function headline(f) {
-  if (f.d >= 1) return { n: f.d, unit: unitWord(f.d, 'يوم', 'يومين', 'أيام') };
-  if (f.hours >= 1) return { n: f.hours, unit: unitWord(f.hours, 'ساعة', 'ساعتين', 'ساعات') };
-  return { n: f.minutes, unit: unitWord(f.minutes, 'دقيقة', 'دقيقتين', 'دقايق') };
+  if (f.d >= 1) return { n: f.d, unit: unitWord(f.d, 'يوم', 'يومين', 'أيام', 'day') };
+  if (f.hours >= 1) return { n: f.hours, unit: unitWord(f.hours, 'ساعة', 'ساعتين', 'ساعات', 'hour') };
+  return { n: f.minutes, unit: unitWord(f.minutes, 'دقيقة', 'دقيقتين', 'دقايق', 'minute') };
 }
 
 // the next health milestone, said in one line
-const nextLine = (f) => (f.next ? `ضايلك ${S.duration(f.next.left)} على محطة «${f.next.name}»` : 'وصلت لكل محطات الصحة');
+const nextLine = (f) => (f.next
+  ? tr(`ضايلك ${S.duration(f.next.left)} على محطة «${f.next.name}»`, `${S.duration(f.next.left)} to go until “${f.next.name}”`)
+  : tr('وصلت لكل محطات الصحة', 'You’ve reached every health milestone'));
 
 // ---------------------------------------------------------------- style 1: جمرة
 // night, a warm glow breathing behind the number, sparks drifting up
@@ -159,13 +165,13 @@ function drawEmber(g, f, t, A) {
   g.restore();
 
   const line = step(t, 3, 4);
-  const say = `${h.unit} وأنا طافيها`;
+  const say = tr(`${h.unit} وأنا طافيها`, `${h.unit} since I quit`);
   text(g, say, W / 2, 1080 + (1 - line) * 40, { font: fit(g, say, W - 2 * PAD, 800, 104, DISPLAY), color: '#fff', align: 'center', alpha: line });
 
   // what it saved, in a soft pill
   const pill = step(t, 4.2, 5.2);
   if (pill > 0) {
-    const label = (v) => `وفّرت ${S.fmtMoney(v)} دينار`;
+    const label = (v) => tr(`وفّرت ${S.fmtMoney(v)} دينار`, `Saved ${S.fmtMoney(v)} JOD`);
     g.save();
     g.globalAlpha = pill;
     g.font = `700 56px ${BODY}`;
@@ -229,7 +235,7 @@ function drawReceipt(g, f, t, A) {
   const cx = x + w / 2;
   const row = (i) => step(t, 3.4 + i * 0.5, 3.9 + i * 0.5);
 
-  text(g, 'فاتورة اللي ما دفعته', cx, y + 130, { font: `800 62px ${DISPLAY}`, color: C.ink, align: 'center' });
+  text(g, tr('فاتورة اللي ما دفعته', 'The bill I didn’t pay'), cx, y + 130, { font: `800 62px ${DISPLAY}`, color: C.ink, align: 'center' });
   text(g, f.free, right, y + 196, { font: `500 38px ${BODY}`, color: C.smoke });
   text(g, new Date().toLocaleDateString('en-GB'), left, y + 196, { font: `500 38px ${BODY}`, color: C.smoke, align: 'left', dir: 'ltr' });
   dashed(g, left, right, y + 250);
@@ -237,13 +243,13 @@ function drawReceipt(g, f, t, A) {
   const h = headline(f);
   const count = step(t, 1.2, 3.2);
   text(g, String(Math.round(h.n * count)), cx, y + 570, { font: `800 ${h.n > 999 ? 300 : 380}px ${NUM}`, color: C.ember, align: 'center', dir: 'ltr' });
-  text(g, `${h.unit} طافيها`, cx, y + 660, { font: `800 60px ${DISPLAY}`, color: C.ink, align: 'center' });
+  text(g, tr(`${h.unit} طافيها`, `${h.unit} since quitting`), cx, y + 660, { font: `800 60px ${DISPLAY}`, color: C.ink, align: 'center' });
   dashed(g, left, right, y + 730);
 
   const items = [
     [f.unitLabel, S.fmtInt(f.units * step(t, 3.4, 5))],
     [f.packLabel, fmtPacks(f.packs * step(t, 3.9, 5.5))],
-    f.next ? [`محطة «${f.next.name}»`, `بعد ${S.duration(f.next.left)}`] : ['محطات الصحة', 'وصلتها كلها'],
+    f.next ? [tr(`محطة «${f.next.name}»`, `Milestone “${f.next.name}”`), tr(`بعد ${S.duration(f.next.left)}`, `in ${S.duration(f.next.left)}`)] : [tr('محطات الصحة', 'Health milestones'), tr('وصلتها كلها', 'All reached')],
   ];
   items.forEach(([k, v], i) => {
     const a = row(i);
@@ -255,12 +261,12 @@ function drawReceipt(g, f, t, A) {
   });
   dashed(g, left, right, y + 1070);
   const tot = row(3.2);
-  const total = `${S.fmtMoney(f.money)} دينار`;
+  const total = tr(`${S.fmtMoney(f.money)} دينار`, `${S.fmtMoney(f.money)} JOD`);
   const totalFont = fit(g, total, 420, 800, 52, BODY);
   g.font = totalFont;
   const totalW = g.measureText(total).width;
-  text(g, `${S.fmtMoney(f.money * step(t, 5, 6.6))} دينار`, left, y + 1160, { font: totalFont, color: C.ember, align: 'left', alpha: tot });
-  text(g, 'المجموع اللي وفّرته', right, y + 1160, { font: fit(g, 'المجموع اللي وفّرته', w - 140 - totalW - 40, 800, 46, DISPLAY), color: C.ink, alpha: tot });
+  text(g, tr(`${S.fmtMoney(f.money * step(t, 5, 6.6))} دينار`, `${S.fmtMoney(f.money * step(t, 5, 6.6))} JOD`), left, y + 1160, { font: totalFont, color: C.ember, align: 'left', alpha: tot });
+  text(g, tr('المجموع اللي وفّرته', 'Total saved'), right, y + 1160, { font: fit(g, tr('المجموع اللي وفّرته', 'Total saved'), w - 140 - totalW - 40, 800, 46, DISPLAY), color: C.ink, alpha: tot });
   g.restore();
 
   // the stamp lands at the end, in its own space under the total
@@ -273,7 +279,7 @@ function drawReceipt(g, f, t, A) {
     g.globalAlpha = clamp(stamp) * 0.92;
     g.strokeStyle = C.ember;
     g.lineWidth = 7;
-    const label = 'مدفوعة لصحّتي';
+    const label = tr('مدفوعة لصحّتي', 'Paid to my health');
     const font = fit(g, label, 470, 800, 62, DISPLAY);
     g.font = font;
     const bw = g.measureText(label).width + 80;
@@ -323,7 +329,7 @@ function drawStats(g, f, t, A) {
   g.fillRect(0, 0, W, H);
 
   const top = step(t, 0.2, 1);
-  text(g, 'يومي مع طفّيها', W - PAD, 200, { font: `800 64px ${DISPLAY}`, color: '#fff', alpha: top });
+  text(g, tr('يومي مع طفّيها', 'My day with Tafiha'), W - PAD, 200, { font: `800 64px ${DISPLAY}`, color: '#fff', alpha: top });
   text(g, f.free, PAD, 200, { font: `600 42px ${DISPLAY}`, color: C.soft, align: 'left', alpha: top });
 
   // the ring fills up to how far you are toward the next milestone
@@ -358,10 +364,10 @@ function drawStats(g, f, t, A) {
 
   // four ink tiles, 2×2, one after the other
   const tiles = [
-    [S.fmtMoney(f.money * step(t, 4, 6)), 'دينار وفّرتهم'],
+    [S.fmtMoney(f.money * step(t, 4, 6)), tr('دينار وفّرتهم', 'JOD saved')],
     [S.fmtInt(f.units * step(t, 4.4, 6.4)), f.unitLabel],
     [fmtPacks(f.packs * step(t, 4.8, 6.8)), f.packLabel],
-    [S.fmtInt(f.hours * step(t, 5.2, 7.2)), S.word(f.hours, 'ساعة نضيفة', 'ساعات نضيفة')],
+    [S.fmtInt(f.hours * step(t, 5.2, 7.2)), S.word(f.hours, 'ساعة نضيفة', 'ساعات نضيفة', 'clean hour')],
   ];
   const gap = 32;
   const tw = (W - 2 * PAD - gap) / 2;
@@ -395,7 +401,7 @@ function signature(g, t, logo, color, layout) {
   if (logo) {
     const ww = 280;
     const wh = (logo.naturalHeight / logo.naturalWidth) * ww;
-    const lx = centered ? (W - ww) / 2 : W - PAD - ww;
+    const lx = centered ? (W - ww) / 2 : EN ? PAD : W - PAD - ww;
     g.save();
     g.globalAlpha = a;
     g.drawImage(logo, lx, H - PAD - wh - (centered ? 64 : 0) + rise, ww, wh);
@@ -568,8 +574,8 @@ export async function shareFile(file) {
   if (nativeShareReady()) {
     const { Filesystem, Share } = plugins();
     const { uri } = await Filesystem.writeFile({ path: file.name, data: await blobToBase64(file), directory: 'CACHE' });
-    await Share.share({ title: 'طفّيها', files: [uri], dialogTitle: 'شارك يومك' });
+    await Share.share({ title: tr('طفّيها', 'Tafiha'), files: [uri], dialogTitle: tr('شارك يومك', 'Share your day') });
     return;
   }
-  await navigator.share({ files: [file], title: 'طفّيها' });
+  await navigator.share({ files: [file], title: tr('طفّيها', 'Tafiha') });
 }

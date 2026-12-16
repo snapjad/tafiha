@@ -46,3 +46,6 @@ footer { margin-top: 26px; color: var(--smoke); font-size: 13px; text-align: cen
   article { padding: 22px 16px; border-radius: 20px; }
   .legal-top { flex-direction: column; align-items: flex-start; }
 }
+
+/* in English the whole page is already English, so the short summary is not needed */
+html[lang='en'] .en { display: none; }

@@ -5,7 +5,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://wgwbgutzwqkrugfkcchc.supabase.co wss://wgwbgutzwqkrugfkcchc.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self' https://challenges.cloudflare.com; worker-src 'self' blob:">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>طفّيها</title>
+  <title data-en="Tafiha">طفّيها</title>
   <meta name="description" content="تطبيق مجاني بيساعدك تترك السجاير والفيب والأرجيلة: خطة متل العيادة، وزر «عندي رغبة»، وعدّاد لأيامك وتوفيرك.">
   <link rel="canonical" href="https://tafiha.com/">
   <!-- link previews (Instagram, WhatsApp, X, Facebook…); the image comes from scripts/og-image.mjs -->
@@ -48,9 +48,9 @@
       </svg>
       <video class="boot-3d" src="assets/brand/tafiha-mark-3d.mp4" poster="assets/brand/tafiha-mark-3d-poster.webp" muted autoplay loop playsinline disablepictureinpicture preload="auto" aria-hidden="true" tabindex="-1"></video>
       </div>
-      <p class="boot-text">عم نجهّز رحلتك…</p>
+      <p class="boot-text" data-en="Getting your journey ready…">عم نجهّز رحلتك…</p>
     </div>
-    <img class="boot-word" src="assets/brand/tafiha-logo-transparent-light.svg" alt="طفّيها" width="104" height="60">
+    <img class="boot-word" src="assets/brand/tafiha-logo-transparent-light.svg" alt="طفّيها" data-en-alt="Tafiha" width="104" height="60">
   </div>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></symbol>
@@ -73,33 +73,33 @@
 
   <div class="app">
     <header class="top">
-      <a class="brand" href="./" id="homeLogo" aria-label="طفّيها، الصفحة الرئيسية">
+      <a class="brand" href="./" id="homeLogo" aria-label="طفّيها، الصفحة الرئيسية" data-en-aria-label="Tafiha, home">
         <img class="wordmark" src="assets/brand/tafiha-logo-transparent-dark.svg" alt="" width="80" height="46">
       </a>
-      <p class="greet"><span id="greet">أهلا</span> يا <b id="name"></b></p>
+      <p class="greet"><span id="greet">أهلا</span><span data-en=",">&#32;يا</span> <b id="name"></b></p>
       <span class="sync-dot" id="syncDot" data-s="off" role="img" aria-label=""></span>
-      <button class="account-trigger" id="openAccount" aria-label="حسابي" title="حسابي">حسابي</button>
-      <button class="icon-btn" id="openSettings" aria-label="الإعدادات">
+      <button class="account-trigger" id="openAccount" aria-label="حسابي" title="حسابي" data-en="My account" data-en-aria-label="My account" data-en-title="My account">حسابي</button>
+      <button class="icon-btn" id="openSettings" aria-label="الإعدادات" data-en-aria-label="Settings">
         <svg class="ico"><use href="#i-sliders"/></svg>
       </button>
     </header>
 
     <main id="grid">
       <!-- ============================================ الرئيسية -->
-      <div class="page is-active" data-page="home" role="tabpanel" aria-label="الرئيسية">
-        <aside class="announce" id="announce" aria-label="إعلان" hidden></aside>
+      <div class="page is-active" data-page="home" role="tabpanel" aria-label="الرئيسية" data-en-aria-label="Home">
+        <aside class="announce" id="announce" aria-label="إعلان" data-en-aria-label="Announcement" hidden></aside>
         <div class="page-grid home-grid">
           <section class="card hero" style="--i:0" aria-labelledby="heroEyebrow">
-            <p class="eyebrow" id="heroEyebrow">صارلك طافيها</p>
+            <p class="eyebrow" id="heroEyebrow" data-en="Smoke-free for">صارلك طافيها</p>
             <div class="hero-main">
               <div class="clock" id="clock" aria-live="off">
-                <div class="unit unit-days"><span class="num" data-k="d">0</span><span class="lbl" data-l="d">يوم</span></div>
+                <div class="unit unit-days"><span class="num" data-k="d">0</span><span class="lbl" data-l="d" data-en="days">يوم</span></div>
                 <div class="hms" dir="ltr">
-                  <div class="unit"><span class="num" data-k="h">00</span><span class="lbl" data-l="h">ساعة</span></div>
+                  <div class="unit"><span class="num" data-k="h">00</span><span class="lbl" data-l="h" data-en="hours">ساعة</span></div>
                   <span class="sep" aria-hidden="true">:</span>
-                  <div class="unit"><span class="num" data-k="m">00</span><span class="lbl" data-l="m">دقيقة</span></div>
+                  <div class="unit"><span class="num" data-k="m">00</span><span class="lbl" data-l="m" data-en="minutes">دقيقة</span></div>
                   <span class="sep" aria-hidden="true">:</span>
-                  <div class="unit"><span class="num" data-k="s">00</span><span class="lbl" data-l="s">ثانية</span></div>
+                  <div class="unit"><span class="num" data-k="s">00</span><span class="lbl" data-l="s" data-en="seconds">ثانية</span></div>
                 </div>
               </div>
               <div class="stage" id="stage" data-mode="cig">
@@ -135,39 +135,39 @@
           </section>
 
           <section class="today" id="todayCard" aria-labelledby="todayTitle">
-            <div class="card-head"><h2 class="card-title" id="todayTitle">بدائلي اليوم</h2><span class="spacer"></span><button class="icon-btn" id="todaySettings" aria-label="إدارة العلكة واللزقات" title="إدارة العلكة واللزقات"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg></button></div>
+            <div class="card-head"><h2 class="card-title" id="todayTitle" data-en="Nicotine replacement today">بدائلي اليوم</h2><span class="spacer"></span><button class="icon-btn" id="todaySettings" aria-label="إدارة العلكة واللزقات" title="إدارة العلكة واللزقات" data-en-aria-label="Manage gum and patches" data-en-title="Manage gum and patches"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg></button></div>
             <p class="card-sub" id="todayNotice"></p>
             <div class="rx" id="homeGum" hidden>
-              <div class="rx-head"><img class="today-ico" src="assets/icons/gum.webp" alt="" width="400" height="400"><div class="rx-name"><h3>علكة النيكوتين</h3><span class="rx-tag" id="homeGumMg"></span></div><button type="button" class="rx-how" id="homeGumHow">كيف أستخدمها؟</button></div>
+              <div class="rx-head"><img class="today-ico" src="assets/icons/gum.webp" alt="" width="400" height="400"><div class="rx-name"><h3 data-en="Nicotine gum">علكة النيكوتين</h3><span class="rx-tag" id="homeGumMg"></span></div><button type="button" class="rx-how" id="homeGumHow" data-en="How do I use it?">كيف أستخدمها؟</button></div>
               <div class="rx-stats">
-                <div class="rx-stat"><b id="homeGumToday">0</b><span id="homeGumTodayLbl">اليوم</span></div>
-                <div class="rx-stat"><b id="homeGumLeft">0</b><span id="homeGumLeftLbl">باقي عندك</span></div>
-                <div class="rx-stat"><b id="homeGumSpent">0</b><span id="homeGumSpentLbl">صرفت</span></div>
+                <div class="rx-stat"><b id="homeGumToday">0</b><span id="homeGumTodayLbl" data-en="Today">اليوم</span></div>
+                <div class="rx-stat"><b id="homeGumLeft">0</b><span id="homeGumLeftLbl" data-en="Left">باقي عندك</span></div>
+                <div class="rx-stat"><b id="homeGumSpent">0</b><span id="homeGumSpentLbl" data-en="Spent">صرفت</span></div>
               </div>
               <div class="rx-bar" aria-hidden="true"><i id="homeGumBar"></i></div>
               <p class="rx-note" id="homeGumStock"></p>
-              <div class="rx-actions"><button class="btn btn-ink" id="homeGumLog"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>حبة</button><button class="btn btn-soft" id="homeGumPack"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>علبة</button></div>
+              <div class="rx-actions"><button class="btn btn-ink" id="homeGumLog"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span data-en="Piece">حبة</span></button><button class="btn btn-soft" id="homeGumPack"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span data-en="Box">علبة</span></button></div>
             </div>
             <div class="rx" id="homePatch" hidden>
-              <div class="rx-head"><img class="today-ico" src="assets/icons/patch.webp" alt="" width="400" height="400"><div class="rx-name"><h3>لزقة النيكوتين</h3><span class="rx-tag" id="homePatchMg"></span></div><button type="button" class="rx-how" id="homePatchHow">كيف أستخدمها؟</button></div>
+              <div class="rx-head"><img class="today-ico" src="assets/icons/patch.webp" alt="" width="400" height="400"><div class="rx-name"><h3 data-en="Nicotine patch">لزقة النيكوتين</h3><span class="rx-tag" id="homePatchMg"></span></div><button type="button" class="rx-how" id="homePatchHow" data-en="How do I use it?">كيف أستخدمها؟</button></div>
               <div class="rx-stats">
-                <div class="rx-stat"><b class="word" id="homePatchToday">لسّا</b><span>لزقة اليوم</span></div>
-                <div class="rx-stat"><b id="homePatchLeft">0</b><span id="homePatchLeftLbl">باقي عندك</span></div>
-                <div class="rx-stat"><b id="homePatchSpent">0</b><span id="homePatchSpentLbl">صرفت</span></div>
+                <div class="rx-stat"><b class="word" id="homePatchToday" data-en="Not yet">لسّا</b><span data-en="Today's patch">لزقة اليوم</span></div>
+                <div class="rx-stat"><b id="homePatchLeft">0</b><span id="homePatchLeftLbl" data-en="Left">باقي عندك</span></div>
+                <div class="rx-stat"><b id="homePatchSpent">0</b><span id="homePatchSpentLbl" data-en="Spent">صرفت</span></div>
               </div>
               <p class="rx-note" id="homePatchStock"></p>
-              <div class="rx-actions"><button class="btn btn-ink" id="homePatchLog">حطيت لزقة</button><button class="btn btn-soft" id="homePatchPack"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>علبة</button></div>
+              <div class="rx-actions"><button class="btn btn-ink" id="homePatchLog" data-en="I put on a patch">حطيت لزقة</button><button class="btn btn-soft" id="homePatchPack"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span data-en="Box">علبة</span></button></div>
             </div>
           </section>
 
           <section id="planReview" class="plan-review" aria-labelledby="planReviewTitle" hidden>
-            <h2 id="planReviewTitle" class="card-title">راجع موعد الإقلاع</h2>
+            <h2 id="planReviewTitle" class="card-title" data-en="Review your quit date">راجع موعد الإقلاع</h2>
             <p id="planReviewReason"></p>
-            <button type="button" class="btn btn-red" id="reviewPlanBtn">راجع خطتي</button>
+            <button type="button" class="btn btn-red" id="reviewPlanBtn" data-en="Review my plan">راجع خطتي</button>
           </section>
           <section class="card cut" style="--i:1" id="cutCard" aria-labelledby="cutTitle" hidden>
             <div class="card-head">
-              <h2 class="card-title" id="cutTitle">مسموحلك اليوم</h2>
+              <h2 class="card-title" id="cutTitle" data-en="Allowed today">مسموحلك اليوم</h2>
               <span class="spacer"></span>
               <span class="badge" id="cutWeek"></span>
             </div>
@@ -179,21 +179,21 @@
 
           <section class="card prep" style="--i:1" id="prepCard" aria-labelledby="prepTitle" hidden>
             <div class="card-head">
-              <h2 class="card-title" id="prepTitle">تجهّز ليوم الإقلاع</h2>
+              <h2 class="card-title" id="prepTitle" data-en="Get ready for quit day">تجهّز ليوم الإقلاع</h2>
               <span class="spacer"></span>
               <span class="badge" id="prepCount"></span>
             </div>
             <div class="prep-today" id="prepToday" hidden></div>
-            <details class="prep-all"><summary>كل الخطوات</summary><div class="checks" id="prepList"></div></details>
+            <details class="prep-all"><summary data-en="All steps">كل الخطوات</summary><div class="checks" id="prepList"></div></details>
           </section>
 
           <section class="card checkin" style="--i:1" id="checkinCard" aria-labelledby="checkinTitle" hidden>
             <div class="card-head">
-              <h2 class="card-title" id="checkinTitle">كيف كان يومك؟</h2>
+              <h2 class="card-title" id="checkinTitle" data-en="How was your day?">كيف كان يومك؟</h2>
               <span class="spacer"></span>
               <span class="badge red" id="checkinStreak" hidden></span>
             </div>
-            <ol class="ck-week" id="checkinWeek" aria-label="آخر 7 أيام"></ol>
+            <ol class="ck-week" id="checkinWeek" aria-label="آخر 7 أيام" data-en-aria-label="Last 7 days"></ol>
             <div class="ck-actions" id="checkinActions"></div>
             <p class="card-sub ck-note" id="checkinNote"></p>
           </section>
@@ -203,8 +203,8 @@
           <div class="tiles" id="stats">
             <section class="card tile" style="--i:2">
               <img class="tile-ico" src="assets/icons/coins.webp" alt="" width="400" height="400">
-              <div class="tile-n"><span class="n" id="stMoney">0</span><small>د.أ</small></div>
-              <p class="tile-k">صافي التوفير</p>
+              <div class="tile-n"><span class="n" id="stMoney">0</span><small data-en="JOD">د.أ</small></div>
+              <p class="tile-k" data-en="Net savings">صافي التوفير</p>
             </section>
             <section class="card tile" style="--i:3">
               <img class="tile-ico" src="assets/icons/pack.webp" alt="" width="400" height="400">
@@ -214,54 +214,54 @@
             <section class="card tile" style="--i:4">
               <img class="tile-ico" src="assets/icons/drop.webp" alt="" width="400" height="400">
               <div class="tile-n"><span class="n" id="stBeaten">0</span></div>
-              <p class="tile-k">رغبة طفّيتها</p>
+              <p class="tile-k" data-en="Cravings beaten">رغبة طفّيتها</p>
             </section>
           </div>
 
           <section class="card nudge" style="--i:5" id="nudge" aria-labelledby="nudgeLabel">
             <div class="nudge-head">
               <span class="nudge-ico" aria-hidden="true"><svg class="ico"><use href="#i-tips"/></svg></span>
-              <h2 class="nudge-label" id="nudgeLabel">نصيحة</h2>
+              <h2 class="nudge-label" id="nudgeLabel" data-en="Tip">نصيحة</h2>
               <span class="spacer"></span>
-              <button type="button" class="nudge-next" id="nudgeNext">غيرها</button>
+              <button type="button" class="nudge-next" id="nudgeNext" data-en="Another">غيرها</button>
             </div>
             <p class="nudge-text" id="nudgeText" aria-live="polite"></p>
             <div class="nudge-foot">
               <span class="nudge-bar" aria-hidden="true"><i id="nudgeBar"></i></span>
-              <button type="button" class="nudge-all" id="nudgeAll">كل النصايح</button>
+              <button type="button" class="nudge-all" id="nudgeAll" data-en="All tips">كل النصايح</button>
             </div>
           </section>
 
           <section class="savings" id="savings" aria-labelledby="savingsTitle">
-            <div class="savings-head"><h2 id="savingsTitle">حصّالة الإقلاع</h2><button class="savings-history" id="depositHistory">سجل الإيداعات</button></div>
+            <div class="savings-head"><h2 id="savingsTitle" data-en="Quit savings jar">حصّالة الإقلاع</h2><button class="savings-history" id="depositHistory" data-en="Deposit history">سجل الإيداعات</button></div>
             <p class="card-sub" id="savingsStatus"></p>
-            <button class="savings-history" id="savingsDate" hidden>تركت بالفعل؟ صحّح يوم الإقلاع</button>
+            <button class="savings-history" id="savingsDate" hidden data-en="Already quit? Correct your quit date">تركت بالفعل؟ صحّح يوم الإقلاع</button>
             <div class="savings-balances">
-              <div class="savings-due"><span>المستحق للإيداع</span><strong><bdi id="depositDue">0.00</bdi><small>د.أ</small></strong></div>
-              <div class="savings-paid"><span>أودعت لحد الآن</span><strong><bdi id="depositPaid">0.00</bdi><small>د.أ</small></strong></div>
+              <div class="savings-due"><span data-en="Due to deposit">المستحق للإيداع</span><strong><bdi id="depositDue">0.00</bdi><small data-en="JOD">د.أ</small></strong></div>
+              <div class="savings-paid"><span data-en="Deposited so far">أودعت لحد الآن</span><strong><bdi id="depositPaid">0.00</bdi><small data-en="JOD">د.أ</small></strong></div>
             </div>
             <p class="savings-ahead" id="depositAhead" hidden></p>
-            <button class="btn btn-red btn-block" id="depositAdd"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>سجّل إيداع</button>
+            <button class="btn btn-red btn-block" id="depositAdd"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span data-en="Log a deposit">سجّل إيداع</span></button>
           </section>
 
         </div>
       </div>
 
       <!-- ============================================ خطتي -->
-      <div class="page" data-page="plan" role="tabpanel" aria-label="خطتي">
-        <h1 class="page-title">خطتي</h1>
+      <div class="page" data-page="plan" role="tabpanel" aria-label="خطتي" data-en-aria-label="My plan">
+        <h1 class="page-title" data-en="My plan">خطتي</h1>
         <div class="page-grid">
           <section class="card plan" style="--i:0" id="planCard" aria-labelledby="planTitle">
             <div class="plan-row">
               <div class="plan-ico" aria-hidden="true"><svg class="ico"><use href="#i-plan"/></svg></div>
               <div class="plan-txt">
-                <h2 class="card-title" id="planTitle">تقريرك وخطتك</h2>
+                <h2 class="card-title" id="planTitle" data-en="Your report and plan">تقريرك وخطتك</h2>
                 <p class="card-sub" id="planSub"></p>
               </div>
             </div>
             <div class="plan-actions">
-              <button class="btn btn-ink" id="planBtn">افتح التقرير</button>
-              <button class="btn btn-soft" id="planPdfBtn"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg>نزّل خطتك</button>
+              <button class="btn btn-ink" id="planBtn" data-en="Open the report">افتح التقرير</button>
+              <button class="btn btn-soft" id="planPdfBtn"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg><span data-en="Download your plan">نزّل خطتك</span></button>
             </div>
           </section>
 
@@ -269,12 +269,12 @@
             <div class="plan-row">
               <div class="plan-ico" aria-hidden="true"><svg class="ico"><use href="#i-tips"/></svg></div>
               <div class="plan-txt">
-                <h2 class="card-title" id="guideTitle">دليل الترك</h2>
-                <p class="card-sub">نصايح عملية: كيف تتحضّر، شو تعمل بلحظة الرغبة، وكيف تتعامل مع أعراض الانسحاب.</p>
+                <h2 class="card-title" id="guideTitle" data-en="Quitting guide">دليل الترك</h2>
+                <p class="card-sub" data-en="Practical tips: how to prepare, what to do when a craving hits, and how to cope with withdrawal symptoms.">نصايح عملية: كيف تتحضّر، شو تعمل بلحظة الرغبة، وكيف تتعامل مع أعراض الانسحاب.</p>
               </div>
             </div>
             <div class="plan-actions">
-              <button class="btn btn-soft" id="guideBtn"><svg class="ico" aria-hidden="true"><use href="#i-tips"/></svg>افتح النصايح</button>
+              <button class="btn btn-soft" id="guideBtn"><svg class="ico" aria-hidden="true"><use href="#i-tips"/></svg><span data-en="Open the tips">افتح النصايح</span></button>
             </div>
           </section>
 
@@ -282,12 +282,12 @@
             <div class="plan-row">
               <div class="plan-ico" aria-hidden="true"><svg class="ico"><use href="#i-leaflet"/></svg></div>
               <div class="plan-txt">
-                <h2 class="card-title" id="clinicNotesTitle">من عيادة الإقلاع</h2>
-                <p class="card-sub">كل اللي بتعطيه عيادة الإقلاع: شو بيصير بالزيارة وفحص النَفَس، شو بيصير لجسمك، الفيب، دخانك على غيرك، والمصاري.</p>
+                <h2 class="card-title" id="clinicNotesTitle" data-en="From the quit clinic">من عيادة الإقلاع</h2>
+                <p class="card-sub" data-en="Everything the quit clinic hands out: what happens at the visit and the breath test, what happens to your body, vaping, your smoke and the people around you, and money.">كل اللي بتعطيه عيادة الإقلاع: شو بيصير بالزيارة وفحص النَفَس، شو بيصير لجسمك، الفيب، دخانك على غيرك، والمصاري.</p>
               </div>
             </div>
             <div class="plan-actions">
-              <button class="btn btn-soft" id="clinicNotesBtn"><svg class="ico" aria-hidden="true"><use href="#i-leaflet"/></svg>افتح المعلومات</button>
+              <button class="btn btn-soft" id="clinicNotesBtn"><svg class="ico" aria-hidden="true"><use href="#i-leaflet"/></svg><span data-en="Open the information">افتح المعلومات</span></button>
             </div>
           </section>
 
@@ -295,17 +295,17 @@
             <div class="plan-row">
               <div class="plan-ico" aria-hidden="true"><svg class="ico"><use href="#i-pin"/></svg></div>
               <div class="plan-txt">
-                <h2 class="card-title" id="clinicsTitle">عيادات الإقلاع المعتمدة</h2>
-                <p class="card-sub" id="clinicsSub">مراكز وزارة الصحة اللي بتقدّم خدمة الإقلاع عن التدخين، بكل المحافظات.</p>
+                <h2 class="card-title" id="clinicsTitle" data-en="Official quit clinics">عيادات الإقلاع المعتمدة</h2>
+                <p class="card-sub" id="clinicsSub" data-en="Ministry of Health centres that offer stop-smoking services, in every governorate.">مراكز وزارة الصحة اللي بتقدّم خدمة الإقلاع عن التدخين، بكل المحافظات.</p>
               </div>
             </div>
             <div class="plan-actions">
-              <button class="btn btn-soft" id="clinicsBtn"><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg>شوف أقرب عيادة إلك</button>
+              <button class="btn btn-soft" id="clinicsBtn"><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg><span data-en="Find the clinic nearest you">شوف أقرب عيادة إلك</span></button>
             </div>
           </section>
 
           <section class="card approach" style="--i:1" id="approachCard" aria-labelledby="approachTitle" hidden>
-            <p class="eyebrow">طريقتك للترك</p>
+            <p class="eyebrow" data-en="Your way to quit">طريقتك للترك</p>
             <h2 class="card-title" id="approachTitle"></h2>
             <p class="card-sub" id="approachDesc"></p>
             <div class="sched" id="approachSched"></div>
@@ -315,7 +315,7 @@
           <section class="card nrt" style="--i:1" id="nrtCard" aria-labelledby="nrtTitle">
             <div class="card-head">
               <img class="head-ico" src="assets/icons/gum.webp" alt="" width="400" height="400">
-              <h2 class="card-title" id="nrtTitle">علكة النيكوتين</h2>
+              <h2 class="card-title" id="nrtTitle" data-en="Nicotine gum">علكة النيكوتين</h2>
               <span class="spacer"></span>
               <span class="badge" id="nrtMg"></span>
             </div>
@@ -335,26 +335,26 @@
               </div>
             </div>
             <div class="nrt-actions">
-              <button class="btn btn-ink" id="gumBtn"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>سجّل حبة</button>
-              <button class="btn btn-soft" id="gumPackBtn">اشتريت علبة</button>
+              <button class="btn btn-ink" id="gumBtn"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span data-en="Log a piece">سجّل حبة</span></button>
+              <button class="btn btn-soft" id="gumPackBtn" data-en="I bought a box">اشتريت علبة</button>
             </div>
             <details class="howto">
-              <summary>كيف تستعملها صح</summary>
+              <summary data-en="How to use it properly">كيف تستعملها صح</summary>
               <ol>
-                <li>امضغ لحد ما تحس بطعم لاذع.</li>
-                <li>حطها بين خدّك ولثّتك، وارجع امضغ كل شوي.</li>
-                <li>الحبة الوحدة حوالي نص ساعة.</li>
-                <li>تجنّب الأكل والشرب لمدة 15 دقيقة قبل الاستخدام وطول ما العلكة بفمك.</li>
+                <li data-en="Chew until you notice a peppery taste.">امضغ لحد ما تحس بطعم لاذع.</li>
+                <li data-en="Park it between your cheek and gum, and chew again every now and then.">حطها بين خدّك ولثّتك، وارجع امضغ كل شوي.</li>
+                <li data-en="One piece lasts about half an hour.">الحبة الوحدة حوالي نص ساعة.</li>
+                <li data-en="Avoid eating and drinking for 15 minutes before you use it and the whole time the gum is in your mouth.">تجنّب الأكل والشرب لمدة 15 دقيقة قبل الاستخدام وطول ما العلكة بفمك.</li>
               </ol>
-              <p>الجرعة والحد الأقصى حسب نشرة منتجك والصيدلي، خصوصاً مع اللزقة أو للإقلاع عن الفيب. الرقم المسجّل بالتطبيق مش جرعة موصوفة.</p>
-              <a href="https://www.cdc.gov/tobacco/campaign/tips/quit-smoking/quit-smoking-medications/how-to-use-quit-smoking-medicines/how-to-use-nicotine-gum.html" target="_blank" rel="noopener noreferrer">المصدر: CDC</a>
+              <p data-en="The dose and the daily maximum follow your product leaflet and your pharmacist, especially alongside the patch or when quitting vaping. The number logged in the app is not a prescribed dose.">الجرعة والحد الأقصى حسب نشرة منتجك والصيدلي، خصوصاً مع اللزقة أو للإقلاع عن الفيب. الرقم المسجّل بالتطبيق مش جرعة موصوفة.</p>
+              <a href="https://www.cdc.gov/tobacco/campaign/tips/quit-smoking/quit-smoking-medications/how-to-use-quit-smoking-medicines/how-to-use-nicotine-gum.html" target="_blank" rel="noopener noreferrer" data-en="Source: CDC">المصدر: CDC</a>
             </details>
           </section>
 
           <section class="card patch" style="--i:2" id="patchCard" aria-labelledby="patchTitle" hidden>
             <div class="card-head">
               <img class="head-ico" src="assets/icons/patch.webp" alt="" width="400" height="400">
-              <h2 class="card-title" id="patchTitle">لزقة النيكوتين</h2>
+              <h2 class="card-title" id="patchTitle" data-en="Nicotine patch">لزقة النيكوتين</h2>
               <span class="spacer"></span>
               <span class="badge" id="patchBadge"></span>
             </div>
@@ -362,52 +362,52 @@
             <p class="card-sub" id="patchNote"></p>
             <div class="nrt-actions">
               <button class="btn btn-ink" id="patchBtn"></button>
-              <button class="btn btn-soft" id="patchPackBtn">اشتريت علبة</button>
+              <button class="btn btn-soft" id="patchPackBtn" data-en="I bought a box">اشتريت علبة</button>
             </div>
             <details class="howto">
-              <summary>كيف تحطها صح</summary>
+              <summary data-en="How to put it on properly">كيف تحطها صح</summary>
               <ol>
-                <li>شيل اللزقة القديمة قبل الجديدة. حطها على جلد نظيف وجاف وسليم وقليل الشعر، حسب نشرة المنتج.</li>
-                <li>غيّر مكانها كل يوم.</li>
-                <li>مدة اللبس حسب نوعها ونشرتها. إذا أثّرت على نومك، اسأل الصيدلي عن نزعها ليلاً.</li>
+                <li data-en="Take off the old patch before putting on the new one. Put it on clean, dry, unbroken skin with little hair, as the product leaflet says.">شيل اللزقة القديمة قبل الجديدة. حطها على جلد نظيف وجاف وسليم وقليل الشعر، حسب نشرة المنتج.</li>
+                <li data-en="Use a different spot every day.">غيّر مكانها كل يوم.</li>
+                <li data-en="How long you wear it depends on its type and its leaflet. If it disturbs your sleep, ask your pharmacist about taking it off at night.">مدة اللبس حسب نوعها ونشرتها. إذا أثّرت على نومك، اسأل الصيدلي عن نزعها ليلاً.</li>
               </ol>
-              <p>لا تضيف لزقة ثانية أو تغيّر قوتها بدون توجيه مختص. البدء قبل يوم الإقلاع يحتاج تأكيد ملاءمته لحالتك ونشرة منتجك.</p>
-              <a href="https://www.cdc.gov/tobacco/campaign/tips/quit-smoking/quit-smoking-medications/how-to-use-quit-smoking-medicines/how-to-use-a-nicotine-patch.html" target="_blank" rel="noopener noreferrer">المصدر: CDC</a>
+              <p data-en="Don't add a second patch or change its strength without advice from a health professional. Starting it before your quit day needs a check that this suits you and your product's leaflet.">لا تضيف لزقة ثانية أو تغيّر قوتها بدون توجيه مختص. البدء قبل يوم الإقلاع يحتاج تأكيد ملاءمته لحالتك ونشرة منتجك.</p>
+              <a href="https://www.cdc.gov/tobacco/campaign/tips/quit-smoking/quit-smoking-medications/how-to-use-quit-smoking-medicines/how-to-use-a-nicotine-patch.html" target="_blank" rel="noopener noreferrer" data-en="Source: CDC">المصدر: CDC</a>
             </details>
           </section>
         </div>
       </div>
 
       <!-- ============================================ جسمي -->
-      <div class="page" data-page="body" role="tabpanel" aria-label="جسمي">
-        <h1 class="page-title">جسمي</h1>
+      <div class="page" data-page="body" role="tabpanel" aria-label="جسمي" data-en-aria-label="My body">
+        <h1 class="page-title" data-en="My body">جسمي</h1>
         <div class="page-grid">
           <section class="card body-hero" style="--i:0">
             <img class="body-ico" src="assets/icons/heart.webp" alt="" width="400" height="400">
             <div>
-              <p class="body-k">المحطة الجاية</p>
+              <p class="body-k" data-en="Next milestone">المحطة الجاية</p>
               <p class="body-next" id="bodyNext"></p>
               <p class="body-left" id="bodyLeft"></p>
             </div>
             <div class="body-count"><b id="bodyDone">0</b><span id="bodyTotal"></span></div>
           </section>
-          <section class="card health" style="--i:1" aria-label="المحطات الصحية">
+          <section class="card health" style="--i:1" aria-label="المحطات الصحية" data-en-aria-label="Health milestones">
             <ol class="miles" id="miles"></ol>
-            <p class="fine">معلومات عامة من منظمة الصحة العالمية وهيئة الصحة البريطانية (NHS).</p>
+            <p class="fine" data-en="General information from the World Health Organization and the UK National Health Service (NHS).">معلومات عامة من منظمة الصحة العالمية وهيئة الصحة البريطانية (NHS).</p>
           </section>
         </div>
       </div>
 
       <!-- ============================================ إنجازاتي -->
-      <div class="page" data-page="wins" role="tabpanel" aria-label="إنجازاتي">
-        <h1 class="page-title">إنجازاتي</h1>
+      <div class="page" data-page="wins" role="tabpanel" aria-label="إنجازاتي" data-en-aria-label="My wins">
+        <h1 class="page-title" data-en="My wins">إنجازاتي</h1>
         <div class="page-grid">
           <section class="card cravings" style="--i:0" aria-labelledby="cravTitle">
             <div class="card-head">
               <img class="head-ico" src="assets/icons/drop.webp" alt="" width="400" height="400">
-              <h2 class="card-title" id="cravTitle">رغباتك</h2>
+              <h2 class="card-title" id="cravTitle" data-en="Your cravings">رغباتك</h2>
               <span class="spacer"></span>
-              <span class="badge">آخر 7 أيام</span>
+              <span class="badge" data-en="Last 7 days">آخر 7 أيام</span>
             </div>
             <div id="cravBody"></div>
           </section>
@@ -415,7 +415,7 @@
           <section class="card goal" style="--i:1" aria-labelledby="goalTitle">
             <div class="card-head">
               <img class="head-ico" src="assets/icons/target.webp" alt="" width="400" height="400">
-              <h2 class="card-title" id="goalTitle">هدفك</h2>
+              <h2 class="card-title" id="goalTitle" data-en="Your goal">هدفك</h2>
             </div>
             <div id="goalBody"></div>
           </section>
@@ -423,7 +423,7 @@
           <section class="card guardian" style="--i:2" aria-labelledby="guardTitle">
             <div class="card-head">
               <img class="head-ico" src="assets/icons/shield.webp" alt="" width="400" height="400">
-              <h2 class="card-title" id="guardTitle">حارس</h2>
+              <h2 class="card-title" id="guardTitle" data-en="Guardian">حارس</h2>
               <span class="spacer"></span>
               <span class="badge" id="guardBadge"></span>
             </div>
@@ -433,20 +433,20 @@
 
           <section class="card sharecard" style="--i:3" aria-labelledby="shareTitle">
             <div class="share">
-              <div class="story-mini" aria-hidden="true"><b id="storyDays">0</b><span id="storyLbl">يوم</span><img src="assets/brand/tafiha-mark-transparent-light.svg" alt="" width="12" height="16"></div>
+              <div class="story-mini" aria-hidden="true"><b id="storyDays">0</b><span id="storyLbl" data-en="days">يوم</span><img src="assets/brand/tafiha-mark-transparent-light.svg" alt="" width="12" height="16"></div>
               <div>
-                <h2 class="card-title" id="shareTitle">شارك يومك</h2>
+                <h2 class="card-title" id="shareTitle" data-en="Share your day">شارك يومك</h2>
                 <div class="share-actions">
-                  <button class="btn btn-red" id="shareBtn"><svg class="ico" aria-hidden="true"><use href="#i-story"/></svg>ستوري</button>
-                  <button class="btn btn-line" id="inviteBtn">ادعُ صاحبك</button>
+                  <button class="btn btn-red" id="shareBtn"><svg class="ico" aria-hidden="true"><use href="#i-story"/></svg><span data-en="Story">ستوري</span></button>
+                  <button class="btn btn-line" id="inviteBtn" data-en="Invite a friend">ادعُ صاحبك</button>
                 </div>
               </div>
             </div>
           </section>
 
           <section class="card slip" style="--i:4">
-            <p><b>العدّاد ما بيتصفّر.</b> إذا زلّيت، سجّلها وكمّل.<span class="slip-note" id="slipNote" hidden></span></p>
-            <button class="btn btn-soft" id="slipBtn">زلّيت؟ عادي</button>
+            <p><b data-en="The counter never resets.">العدّاد ما بيتصفّر.</b> <span data-en="If you slip, log it and keep going.">إذا زلّيت، سجّلها وكمّل.</span><span class="slip-note" id="slipNote" hidden></span></p>
+            <button class="btn btn-soft" id="slipBtn" data-en="Slipped? That's okay">زلّيت؟ عادي</button>
           </section>
         </div>
       </div>
@@ -454,20 +454,20 @@
   </div>
 
   <!-- tab bar with the craving button in the middle -->
-  <nav class="tabbar" aria-label="الأقسام">
+  <nav class="tabbar" aria-label="الأقسام" data-en-aria-label="Sections">
     <!-- on wide screens the tab bar is a side menu with the logo on top (css/app.css, ≥ 1000) -->
-    <a class="side-brand" href="./" aria-label="طفّيها، الصفحة الرئيسية"><img class="wordmark" src="assets/brand/tafiha-logo-transparent-dark.svg" alt="" width="96" height="55"></a>
-    <button class="tab is-active" data-tab="home" aria-current="page"><svg class="ico"><use href="#i-home"/></svg><span>الرئيسية</span></button>
-    <button class="tab" data-tab="plan"><svg class="ico"><use href="#i-plan"/></svg><span>خطتي</span></button>
-    <button class="tab-sos" id="cravingBtn" aria-label="عندي رغبة"><span class="sos-core" aria-hidden="true"></span><span class="sos-lbl">عندي رغبة</span></button>
-    <button class="tab" data-tab="body"><svg class="ico"><use href="#i-body"/></svg><span>جسمي</span></button>
-    <button class="tab" data-tab="wins"><svg class="ico"><use href="#i-wins"/></svg><span>إنجازاتي</span></button>
+    <a class="side-brand" href="./" aria-label="طفّيها، الصفحة الرئيسية" data-en-aria-label="Tafiha, home"><img class="wordmark" src="assets/brand/tafiha-logo-transparent-dark.svg" alt="" width="96" height="55"></a>
+    <button class="tab is-active" data-tab="home" aria-current="page"><svg class="ico"><use href="#i-home"/></svg><span data-en="Home">الرئيسية</span></button>
+    <button class="tab" data-tab="plan"><svg class="ico"><use href="#i-plan"/></svg><span data-en="My plan">خطتي</span></button>
+    <button class="tab-sos" id="cravingBtn" aria-label="عندي رغبة" data-en-aria-label="I have a craving"><span class="sos-core" aria-hidden="true"></span><span class="sos-lbl" data-en="Craving">عندي رغبة</span></button>
+    <button class="tab" data-tab="body"><svg class="ico"><use href="#i-body"/></svg><span data-en="My body">جسمي</span></button>
+    <button class="tab" data-tab="wins"><svg class="ico"><use href="#i-wins"/></svg><span data-en="Wins">إنجازاتي</span></button>
   </nav>
 
   <!-- craving: rendered by js/craving.js -->
-  <div class="craving" id="craving" role="dialog" aria-modal="true" aria-label="عندي رغبة" hidden>
+  <div class="craving" id="craving" role="dialog" aria-modal="true" aria-label="عندي رغبة" data-en-aria-label="I have a craving" hidden>
     <div class="cv-top">
-      <button class="cv-close" id="cvClose" aria-label="سكّر"><svg class="ico"><use href="#i-close"/></svg></button>
+      <button class="cv-close" id="cvClose" aria-label="سكّر" data-en-aria-label="Close"><svg class="ico"><use href="#i-close"/></svg></button>
       <div class="cv-dots" id="cvDots" aria-hidden="true"></div>
     </div>
     <div class="cv-body" id="cvBody"></div>

@@ -10,6 +10,8 @@
 // 4 mg gum for a first cigarette within 30 minutes of waking, US label, or more than 20 a day,
 // UK SmPC) and Cochrane reviews. It is guidance, not a prescription.
 
+import { tr, EN } from './i18n.js';
+
 const WEEK = 7 * 86400000;
 
 // ---------------------------------------------------------------- scores
@@ -23,9 +25,9 @@ export function ftnd(a) {
   const hsi = q1 + q4;
   return {
     score, max: 10, band,
-    label: ['منخفض جداً', 'منخفض', 'متوسط', 'عالي', 'عالي جداً'][band],
+    label: (EN ? ['Very low', 'Low', 'Moderate', 'High', 'Very high'] : ['منخفض جداً', 'منخفض', 'متوسط', 'عالي', 'عالي جداً'])[band],
     level: [0, 1, 2, 3, 3][band],
-    hsi, hsiLabel: hsi <= 1 ? 'منخفض' : hsi <= 4 ? 'متوسط' : 'عالي',
+    hsi, hsiLabel: hsi <= 1 ? tr('منخفض', 'Low') : hsi <= 4 ? tr('متوسط', 'Moderate') : tr('عالي', 'High'),
   };
 }
 
@@ -37,7 +39,7 @@ export function psecdi(a) {
   const score = times + first + (a.vp_night ? 1 : 0) + nights + (a.vp_hard ? 1 : 0) + (a.vp_crave ? 1 : 0)
     + urge + (a.vp_forbidden ? 1 : 0) + (a.vp_irritable ? 1 : 0) + (a.vp_anxious ? 1 : 0);
   const band = score <= 3 ? 0 : score <= 8 ? 1 : score <= 12 ? 2 : 3;
-  return { score, max: 20, band, label: ['بدون اعتماد', 'منخفض', 'متوسط', 'عالي'][band], level: band };
+  return { score, max: 20, band, label: (EN ? ['Not dependent', 'Low', 'Moderate', 'High'] : ['بدون اعتماد', 'منخفض', 'متوسط', 'عالي'])[band], level: band };
 }
 
 export function argilehIndex(a) {
@@ -47,26 +49,26 @@ export function argilehIndex(a) {
   const signs = ['ar_alone', 'ar_first', 'ar_stopHard', 'ar_nervous', 'ar_priority'].filter((k) => a[k]).length;
   const score = freq + long + signs;
   const band = score <= 2 ? 0 : score <= 5 ? 1 : 2;
-  return { score, max: 8, band, label: ['منخفض', 'متوسط', 'عالي'][band], level: [1, 2, 3][band], daily: perWeek >= 7 };
+  return { score, max: 8, band, label: (EN ? ['Low', 'Moderate', 'High'] : ['منخفض', 'متوسط', 'عالي'])[band], level: [1, 2, 3][band], daily: perWeek >= 7 };
 }
 
 // ---------------------------------------------------------------- safety
 export const CONDITIONS = [
-  { id: 'cardiac_recent', label: 'جلطة قلبية أو دماغية بآخر أسبوعين', block: true },
-  { id: 'cardiac_unstable', label: 'ذبحة صدرية مش مستقرة أو اضطراب نبض شديد', block: true },
-  { id: 'bp', label: 'ضغط عالي مش مضبوط' },
-  { id: 'diabetes', label: 'سكري' },
-  { id: 'ulcer', label: 'قرحة بالمعدة أو ارتجاع قوي' },
-  { id: 'skin', label: 'مشاكل جلد (إكزيما أو صدفية)' },
-  { id: 'dentures', label: 'طقم أسنان أو مشاكل بالفك' },
-  { id: 'mental', label: 'حالة نفسية بتتعالج منها (اكتئاب، قلق...)' },
+  { id: 'cardiac_recent', label: tr('جلطة قلبية أو دماغية بآخر أسبوعين', 'A heart attack or stroke in the last two weeks'), block: true },
+  { id: 'cardiac_unstable', label: tr('ذبحة صدرية مش مستقرة أو اضطراب نبض شديد', 'Unstable angina or a serious heart-rhythm disorder'), block: true },
+  { id: 'bp', label: tr('ضغط عالي مش مضبوط', 'Uncontrolled high blood pressure') },
+  { id: 'diabetes', label: tr('سكري', 'Diabetes') },
+  { id: 'ulcer', label: tr('قرحة بالمعدة أو ارتجاع قوي', 'A stomach ulcer or severe reflux') },
+  { id: 'skin', label: tr('مشاكل جلد (إكزيما أو صدفية)', 'Skin problems (eczema or psoriasis)') },
+  { id: 'dentures', label: tr('طقم أسنان أو مشاكل بالفك', 'Dentures or jaw problems') },
+  { id: 'mental', label: tr('حالة نفسية بتتعالج منها (اكتئاب، قلق...)', 'A mental health condition you\'re being treated for (depression, anxiety…)') },
 ];
 
 export const MEDS = [
-  { id: 'antipsychotic', label: 'كلوزابين أو أولانزابين' },
-  { id: 'theophylline', label: 'ثيوفيلين (للربو)' },
-  { id: 'insulin', label: 'إنسولين أو أدوية سكري' },
-  { id: 'warfarin', label: 'وارفارين (مميّع دم)' },
+  { id: 'antipsychotic', label: tr('كلوزابين أو أولانزابين', 'Clozapine or olanzapine') },
+  { id: 'theophylline', label: tr('ثيوفيلين (للربو)', 'Theophylline (for asthma)') },
+  { id: 'insulin', label: tr('إنسولين أو أدوية سكري', 'Insulin or diabetes medicines') },
+  { id: 'warfarin', label: tr('وارفارين (مميّع دم)', 'Warfarin (a blood thinner)') },
 ];
 
 function safety(a) {
@@ -74,17 +76,17 @@ function safety(a) {
   const meds = a.meds || [];
   const stop = [];
   const notes = [];
-  if (a.age === 'u18') stop.push('عمرك أقل من 18: العلاج البديل بيكون بس بإشراف دكتور.');
-  if (a.pregnancy === 'pregnant') stop.push('بالحمل: ترك الدخان من أهم الأشياء لصحتك وصحة الجنين، والعلاج البديل بيكون بس بعد ما تحكي مع دكتورتك.');
-  if (a.pregnancy === 'breastfeeding') stop.push('بالرضاعة: احكي مع دكتورك قبل العلاج البديل، وغالباً بيفضّلوا الأنواع السريعة زي العلكة بعد الرضعة.');
-  if (cond.includes('cardiac_recent') || cond.includes('cardiac_unstable')) stop.push('عندك حالة قلب حديثة أو مش مستقرة: لا تبلّش أي علاج بديل قبل ما يشوفك دكتور.');
-  if (cond.includes('bp')) notes.push('الضغط مش مضبوط: خلّي دكتورك يتابعك وإنت عم تترك.');
-  if (cond.includes('diabetes')) notes.push('السكري: راقب السكر أكتر أول أسابيع، لأن ترك الدخان والعلاج البديل ممكن يأثروا عليه.');
-  if (cond.includes('ulcer')) notes.push('القرحة أو الارتجاع: العلكة ممكن تزيد الحرقة، فاللزقة غالباً أريح إلك.');
-  if (cond.includes('skin')) notes.push('مشاكل الجلد: اللزقة ممكن تهيّج جلدك، فالعلكة أنسب.');
-  if (cond.includes('dentures')) notes.push('طقم الأسنان أو الفك: العلكة ممكن تلزق أو توجع، فاللزقة أنسب.');
-  if (cond.includes('mental')) notes.push('الحالة النفسية: ترك الدخان بيحسّن المزاج على المدى البعيد، بس خبّر دكتورك إنك تارك، ولا توقف أدويتك.');
-  if (meds.length) notes.push('ترك الدخان بيغيّر مستوى بعض الأدوية بالدم (منها اللي اخترتها). احكي مع دكتورك أو الصيدلاني ليراجعوا الجرعة أول ما تترك.');
+  if (a.age === 'u18') stop.push(tr('عمرك أقل من 18: العلاج البديل بيكون بس بإشراف دكتور.', 'You\'re under 18: nicotine replacement should only be used under a doctor\'s supervision.'));
+  if (a.pregnancy === 'pregnant') stop.push(tr('بالحمل: ترك الدخان من أهم الأشياء لصحتك وصحة الجنين، والعلاج البديل بيكون بس بعد ما تحكي مع دكتورتك.', 'In pregnancy: quitting smoking is one of the most important things for your health and your baby\'s, and nicotine replacement should only be used after you talk to your doctor.'));
+  if (a.pregnancy === 'breastfeeding') stop.push(tr('بالرضاعة: احكي مع دكتورك قبل العلاج البديل، وغالباً بيفضّلوا الأنواع السريعة زي العلكة بعد الرضعة.', 'While breastfeeding: talk to your doctor before using nicotine replacement. Short-acting forms such as gum, taken just after a feed, are usually preferred.'));
+  if (cond.includes('cardiac_recent') || cond.includes('cardiac_unstable')) stop.push(tr('عندك حالة قلب حديثة أو مش مستقرة: لا تبلّش أي علاج بديل قبل ما يشوفك دكتور.', 'You have a recent or unstable heart condition: don\'t start any nicotine replacement before a doctor sees you.'));
+  if (cond.includes('bp')) notes.push(tr('الضغط مش مضبوط: خلّي دكتورك يتابعك وإنت عم تترك.', 'Uncontrolled blood pressure: have your doctor follow you up while you quit.'));
+  if (cond.includes('diabetes')) notes.push(tr('السكري: راقب السكر أكتر أول أسابيع، لأن ترك الدخان والعلاج البديل ممكن يأثروا عليه.', 'Diabetes: check your blood sugar more often in the first weeks, because quitting and nicotine replacement can affect it.'));
+  if (cond.includes('ulcer')) notes.push(tr('القرحة أو الارتجاع: العلكة ممكن تزيد الحرقة، فاللزقة غالباً أريح إلك.', 'Ulcer or reflux: gum can make heartburn worse, so the patch is usually easier on you.'));
+  if (cond.includes('skin')) notes.push(tr('مشاكل الجلد: اللزقة ممكن تهيّج جلدك، فالعلكة أنسب.', 'Skin problems: the patch can irritate your skin, so gum suits you better.'));
+  if (cond.includes('dentures')) notes.push(tr('طقم الأسنان أو الفك: العلكة ممكن تلزق أو توجع، فاللزقة أنسب.', 'Dentures or jaw: gum can stick or hurt, so the patch suits you better.'));
+  if (cond.includes('mental')) notes.push(tr('الحالة النفسية: ترك الدخان بيحسّن المزاج على المدى البعيد، بس خبّر دكتورك إنك تارك، ولا توقف أدويتك.', 'Mental health: quitting smoking improves mood in the long run, but tell your doctor you\'re quitting, and don\'t stop your medicines.'));
+  if (meds.length) notes.push(tr('ترك الدخان بيغيّر مستوى بعض الأدوية بالدم (منها اللي اخترتها). احكي مع دكتورك أو الصيدلاني ليراجعوا الجرعة أول ما تترك.', 'Quitting smoking changes the blood level of some medicines (including the ones you chose). Talk to your doctor or pharmacist so they can review the dose as soon as you quit.'));
   return { stop, notes, noPatch: cond.includes('skin'), noGum: cond.includes('dentures') };
 }
 
@@ -93,12 +95,12 @@ function safety(a) {
 // clinics), so no plan recommends them. Someone who already has patches keeps them: the app still
 // follows nrt_now = patch/both. Old answers with nrt_pref patch/both stay valid and become gum.
 export const PATCH_AVAILABLE = false;
-const PATCH_OUT = 'لزقات النيكوتين مش متوفرة حالياً بالأردن، لا بالصيدليات ولا بعيادات الإقلاع، فخطتك مبنية على علكة النيكوتين.';
+const PATCH_OUT = tr('لزقات النيكوتين مش متوفرة حالياً بالأردن، لا بالصيدليات ولا بعيادات الإقلاع، فخطتك مبنية على علكة النيكوتين.', 'Nicotine patches aren\'t currently available in Jordan, neither at pharmacies nor at quit clinics, so your plan is built on nicotine gum.');
 
 const GUM_ALONE = [
-  { weeks: '1–6', text: 'حبة كل ساعة لساعتين (تقريباً 8–12 حبة باليوم)' },
-  { weeks: '7–9', text: 'حبة كل ساعتين لـ 4 ساعات' },
-  { weeks: '10–12', text: 'حبة كل 4 لـ 8 ساعات، وبعدين وقّفها' },
+  { weeks: '1–6', text: tr('حبة كل ساعة لساعتين (تقريباً 8–12 حبة باليوم)', 'one piece every 1 to 2 hours (about 8–12 pieces a day)') },
+  { weeks: '7–9', text: tr('حبة كل ساعتين لـ 4 ساعات', 'one piece every 2 to 4 hours') },
+  { weeks: '10–12', text: tr('حبة كل 4 لـ 8 ساعات، وبعدين وقّفها', 'one piece every 4 to 8 hours, then stop') },
 ];
 
 function treatment(a, dep, safe) {
@@ -122,7 +124,7 @@ function treatment(a, dep, safe) {
   let form = usingNrt ? a.nrt_now : a.nrt_pref || 'advise';
   // on a prescribed medicine, NRT only if they already use it or their doctor adds it
   if (a.rx && a.rx !== 'none' && !usingNrt) {
-    return { form: 'none', notes: ['مع الدواء اللي كتبه الدكتور، ما بتحتاج علاج بديل إلا إذا نصحك فيه.'], gumMg, patchSteps, gumSchedule: null, patchWeeks: 0, vapeTaper: false };
+    return { form: 'none', notes: [tr('مع الدواء اللي كتبه الدكتور، ما بتحتاج علاج بديل إلا إذا نصحك فيه.', 'With the medicine your doctor prescribed, you don\'t need nicotine replacement unless they advise it.')], gumMg, patchSteps, gumSchedule: null, patchWeeks: 0, vapeTaper: false };
   }
   const socialOnly = arg && !cig && !vape && !arg_?.daily;
 
@@ -137,67 +139,69 @@ function treatment(a, dep, safe) {
   if (!PATCH_AVAILABLE && !usingNrt && (form === 'patch' || form === 'both')) form = 'gum';
   if (!PATCH_AVAILABLE && wantedPatch) notes.push(PATCH_OUT);
   if (form !== 'none' && socialOnly && form !== 'gum') {
-    notes.push('بما إنك ما بتشرب أرجيلة كل يوم، اللزقة اليومية مش ضرورية. العلكة وقت الرغبة بتكفي.');
+    notes.push(tr('بما إنك ما بتشرب أرجيلة كل يوم، اللزقة اليومية مش ضرورية. العلكة وقت الرغبة بتكفي.', 'Since you don\'t smoke shisha every day, a daily patch isn\'t needed. Gum when a craving comes is enough.'));
     form = 'gum';
   }
   if (safe.noPatch && (form === 'patch' || form === 'both')) {
-    notes.push('بدّلنا اللزقة بالعلكة بسبب حالة الجلد.');
+    notes.push(tr('بدّلنا اللزقة بالعلكة بسبب حالة الجلد.', 'We swapped the patch for gum because of your skin condition.'));
     form = 'gum';
   }
   let noFit = false;
   if (safe.noGum && (form === 'gum' || form === 'both')) {
     if (PATCH_AVAILABLE || a.nrt_now === 'patch' || a.nrt_now === 'both') {
-      notes.push('بدّلنا العلكة باللزقة بسبب الأسنان أو الفك. في كمان حبوب مص (lozenges) إذا توفرت.');
+      notes.push(tr('بدّلنا العلكة باللزقة بسبب الأسنان أو الفك. في كمان حبوب مص (lozenges) إذا توفرت.', 'We swapped the gum for the patch because of your teeth or jaw. Lozenges are another option if available.'));
       form = 'patch';
     } else {
-      notes.push('العلكة مش مناسبة مع طقم الأسنان أو مشاكل الفك، واللزقات مش متوفرة حالياً. اسأل عيادة الإقلاع أو الصيدلي عن حبوب المص أو أدوية الإقلاع اللي بوصفة طبية.');
+      notes.push(tr('العلكة مش مناسبة مع طقم الأسنان أو مشاكل الفك، واللزقات مش متوفرة حالياً. اسأل عيادة الإقلاع أو الصيدلي عن حبوب المص أو أدوية الإقلاع اللي بوصفة طبية.', 'Gum isn\'t suitable with dentures or jaw problems, and patches aren\'t currently available. Ask a quit clinic or a pharmacist about lozenges or prescription stop-smoking medicines.'));
       form = 'none';
       noFit = true;
     }
   }
   if (dep.level >= 3 && form === 'patch') {
-    notes.push('اعتمادك عالي، والجمع بين لزقة وعلكة أقوى من نوع واحد. فكّر فيها.');
+    notes.push(tr('اعتمادك عالي، والجمع بين لزقة وعلكة أقوى من نوع واحد. فكّر فيها.', 'Your dependence is high, and combining a patch with gum works better than one type alone. Consider it.'));
   }
   if (dep.level >= 3 && form === 'gum') {
-    notes.push('اعتمادك عالي: التزم بجدول العلكة كامل ولا تقصّر بعدد الحبات، واسأل عيادة الإقلاع عن الأدوية اللي بوصفة طبية، لأنها بتساعد أكتر مع الاعتماد العالي.');
+    notes.push(tr('اعتمادك عالي: التزم بجدول العلكة كامل ولا تقصّر بعدد الحبات، واسأل عيادة الإقلاع عن الأدوية اللي بوصفة طبية، لأنها بتساعد أكتر مع الاعتماد العالي.', 'Your dependence is high: stick to the full gum schedule without cutting down the number of pieces, and ask a quit clinic about prescription medicines, which help more with high dependence.'));
   }
   if (form === 'none' && dep.level >= 1 && !noFit) {
-    notes.push('اخترت بدون علاج. تمام، بس العلاج البديل بيرفع فرصة النجاح بشكل واضح، والخيار موجود أي وقت.');
+    notes.push(tr('اخترت بدون علاج. تمام، بس العلاج البديل بيرفع فرصة النجاح بشكل واضح، والخيار موجود أي وقت.', 'You chose no treatment. That\'s fine, but nicotine replacement clearly raises your chances of success, and the option is there any time.'));
   }
 
   const out = { form, notes, gumMg, patchSteps, gumSchedule: null, patchWeeks: 0 };
   if (form === 'patch' || form === 'both') out.patchWeeks = patchSteps.reduce((s, x) => s + x.weeks, 0);
-  if (form === 'gum') out.gumSchedule = socialOnly ? [{ weeks: 'وقت الحاجة', text: 'حبة لما تجيك الرغبة أو قبل القعدة اللي بتتوقع فيها رغبة' }] : GUM_ALONE;
-  if (form === 'both') out.gumSchedule = [{ weeks: 'مع اللزقة', text: 'حبة وقت الرغبة القوية بس، واللزقة بتغطي باقي اليوم' }];
+  if (form === 'gum') out.gumSchedule = socialOnly ? [{ weeks: tr('وقت الحاجة', 'As needed'), text: tr('حبة لما تجيك الرغبة أو قبل القعدة اللي بتتوقع فيها رغبة', 'one piece when a craving comes, or before a gathering where you expect one') }] : GUM_ALONE;
+  if (form === 'both') out.gumSchedule = [{ weeks: tr('مع اللزقة', 'With the patch'), text: tr('حبة وقت الرغبة القوية بس، واللزقة بتغطي باقي اليوم', 'one piece only for strong cravings; the patch covers the rest of the day') }];
   out.vapeTaper = vape && nic > 0 && form === 'none';
   return out;
 }
 
 // ---------------------------------------------------------------- behaviour
 export const TRIGGERS = [
-  { id: 'coffee', label: 'مع القهوة أو الشاي', plan: 'اشرب قهوتك بمكان جديد، وامسك الكاسة بالإيد اللي كنت تمسك فيها السيجارة، وخلّي جنبك مي.' },
-  { id: 'meal', label: 'بعد الأكل', plan: 'قوم عن السفرة فوراً، اغسل سنانك أو امضغ علكة، وتمشّى 5 دقايق.' },
-  { id: 'wake', label: 'أول ما أصحى', plan: 'اشرب كاسة مي قبل ما تقوم، غيّر ترتيب الصبح، وإذا بتستعمل علكة خلّيها جنب تختك.' },
-  { id: 'friends', label: 'مع الأصحاب', plan: 'خبّرهم إنك تارك قبل ما تطلع، اقعد بعيد عن اللي بيدخّنوا، وخلّي معك علكة.' },
-  { id: 'stress', label: 'بالتوتر والضغط', plan: 'التدخين بريّح أعراض الانسحاب بس، مش التوتر نفسه. اضغط «عندي رغبة» وخذ 4 أنفاس عميقة.' },
-  { id: 'bored', label: 'بالملل', plan: 'جهّز قائمة أشياء بتاخد 5 دقايق: مشي، رسالة لحدا، دوش، لعبة.' },
-  { id: 'car', label: 'بالسيارة', plan: 'شيل الولاعة والطفّاية، نظّف ريحة السيارة، وحط جنبك علكة أو مكسرات.' },
-  { id: 'work', label: 'بالشغل أو البريك', plan: 'غيّر مكان البريك، اطلع مع ناس ما بيدخّنوا، أو خلّيه مشي قصير.' },
-  { id: 'phone', label: 'عالتلفون', plan: 'حط إشي بإيدك التانية وإنت عالتلفون: قلم، كرة ضغط، أو كاسة مي.' },
-  { id: 'night', label: 'بالسهر', plan: 'أول أسبوعين نام بكير وخفّف السهرات الطويلة، لأنها من أكتر الأوقات اللي بيرجع فيها الناس.' },
+  { id: 'coffee', label: tr('مع القهوة أو الشاي', 'With coffee or tea'), plan: tr('اشرب قهوتك بمكان جديد، وامسك الكاسة بالإيد اللي كنت تمسك فيها السيجارة، وخلّي جنبك مي.', 'Have your coffee somewhere new, hold the cup in the hand that used to hold the cigarette, and keep water next to you.') },
+  { id: 'meal', label: tr('بعد الأكل', 'After eating'), plan: tr('قوم عن السفرة فوراً، اغسل سنانك أو امضغ علكة، وتمشّى 5 دقايق.', 'Get up from the table straight away, brush your teeth or chew gum, and walk for 5 minutes.') },
+  { id: 'wake', label: tr('أول ما أصحى', 'Right after waking up'), plan: tr('اشرب كاسة مي قبل ما تقوم، غيّر ترتيب الصبح، وإذا بتستعمل علكة خلّيها جنب تختك.', 'Drink a glass of water before you get up, change your morning routine, and if you use gum, keep it by your bed.') },
+  { id: 'friends', label: tr('مع الأصحاب', 'With friends'), plan: tr('خبّرهم إنك تارك قبل ما تطلع، اقعد بعيد عن اللي بيدخّنوا، وخلّي معك علكة.', 'Tell them you\'ve quit before you go out, sit away from the smokers, and keep gum with you.') },
+  { id: 'stress', label: tr('بالتوتر والضغط', 'Under stress and pressure'), plan: tr('التدخين بريّح أعراض الانسحاب بس، مش التوتر نفسه. اضغط «عندي رغبة» وخذ 4 أنفاس عميقة.', 'Smoking only relieves withdrawal symptoms, not the stress itself. Tap “Craving” and take 4 deep breaths.') },
+  { id: 'bored', label: tr('بالملل', 'When bored'), plan: tr('جهّز قائمة أشياء بتاخد 5 دقايق: مشي، رسالة لحدا، دوش، لعبة.', 'Make a list of things that take 5 minutes: a walk, a message to someone, a shower, a game.') },
+  { id: 'car', label: tr('بالسيارة', 'In the car'), plan: tr('شيل الولاعة والطفّاية، نظّف ريحة السيارة، وحط جنبك علكة أو مكسرات.', 'Take out the lighter and the ashtray, get rid of the smell in the car, and keep gum or nuts next to you.') },
+  { id: 'work', label: tr('بالشغل أو البريك', 'At work or on breaks'), plan: tr('غيّر مكان البريك، اطلع مع ناس ما بيدخّنوا، أو خلّيه مشي قصير.', 'Take your break somewhere else, go out with people who don\'t smoke, or make it a short walk.') },
+  { id: 'phone', label: tr('عالتلفون', 'On the phone'), plan: tr('حط إشي بإيدك التانية وإنت عالتلفون: قلم، كرة ضغط، أو كاسة مي.', 'Hold something in your other hand while you\'re on the phone: a pen, a stress ball, or a glass of water.') },
+  { id: 'night', label: tr('بالسهر', 'Staying up late'), plan: tr('أول أسبوعين نام بكير وخفّف السهرات الطويلة، لأنها من أكتر الأوقات اللي بيرجع فيها الناس.', 'For the first two weeks, sleep early and cut down on long nights out, because they\'re among the times people most often go back.') },
 ];
 
 export const WITHDRAWAL = [
-  { id: 'irritable', label: 'عصبية', tip: 'طبيعية وبتخف خلال 2–4 أسابيع. خبّر اللي حواليك إنك تارك.' },
-  { id: 'anxiety', label: 'قلق وتوتر', tip: 'التنفس البطيء بيساعد، ومع الوقت القلق بيصير أقل من أيام التدخين.' },
-  { id: 'sleep', label: 'قلة نوم', tip: 'خفّف القهوة للنص، لأن جسمك بعد الترك بيصير يتأثر بالكافيين أكتر.' },
-  { id: 'appetite', label: 'زيادة أكل', tip: 'طبيعي. جهّز سناك صحي ومي، وتحرّك شوي كل يوم.' },
-  { id: 'focus', label: 'قلة تركيز', tip: 'بيتحسن خلال أسبوعين لـ 4. قسّم شغلك لقطع صغيرة.' },
-  { id: 'mood', label: 'زعل أو اكتئاب', tip: 'إذا الزعل قوي أو طوّل، احكي مع دكتور. هاد مهم.' },
-  { id: 'cravings', label: 'رغبة قوية', tip: 'كل رغبة بتخلص خلال دقايق. اضغط «عندي رغبة» وخلّيها تعدّي.' },
+  { id: 'irritable', label: tr('عصبية', 'Irritability'), tip: tr('طبيعية وبتخف خلال 2–4 أسابيع. خبّر اللي حواليك إنك تارك.', 'It\'s normal and eases within 2–4 weeks. Tell the people around you that you\'re quitting.') },
+  { id: 'anxiety', label: tr('قلق وتوتر', 'Anxiety and tension'), tip: tr('التنفس البطيء بيساعد، ومع الوقت القلق بيصير أقل من أيام التدخين.', 'Slow breathing helps, and over time the anxiety becomes less than it was when you smoked.') },
+  { id: 'sleep', label: tr('قلة نوم', 'Poor sleep'), tip: tr('خفّف القهوة للنص، لأن جسمك بعد الترك بيصير يتأثر بالكافيين أكتر.', 'Cut your coffee by half, because after quitting your body becomes more sensitive to caffeine.') },
+  { id: 'appetite', label: tr('زيادة أكل', 'Eating more'), tip: tr('طبيعي. جهّز سناك صحي ومي، وتحرّك شوي كل يوم.', 'That\'s normal. Keep healthy snacks and water ready, and move a little every day.') },
+  { id: 'focus', label: tr('قلة تركيز', 'Poor concentration'), tip: tr('بيتحسن خلال أسبوعين لـ 4. قسّم شغلك لقطع صغيرة.', 'It improves within 2 to 4 weeks. Break your work into small pieces.') },
+  { id: 'mood', label: tr('زعل أو اكتئاب', 'Low mood or depression'), tip: tr('إذا الزعل قوي أو طوّل، احكي مع دكتور. هاد مهم.', 'If the low mood is strong or lasts a long time, talk to a doctor. This matters.') },
+  { id: 'cravings', label: tr('رغبة قوية', 'Strong cravings'), tip: tr('كل رغبة بتخلص خلال دقايق. اضغط «عندي رغبة» وخلّيها تعدّي.', 'Every craving passes within minutes. Tap “Craving” and let it pass.') },
 ];
 
-export const REASONS = { health: 'صحتي', family: 'عيلتي وولادي', money: 'المصاري', fitness: 'اللياقة', smell: 'الريحة والأسنان', freedom: 'الحرية من الاعتماد', faith: 'الدين', baby: 'الحمل أو الولاد', doctor: 'نصيحة الدكتور' };
+export const REASONS = EN
+  ? { health: 'My health', family: 'My family and children', money: 'Money', fitness: 'Fitness', smell: 'The smell and my teeth', freedom: 'Freedom from dependence', faith: 'My faith', baby: 'Pregnancy or children', doctor: 'My doctor\'s advice' }
+  : { health: 'صحتي', family: 'عيلتي وولادي', money: 'المصاري', fitness: 'اللياقة', smell: 'الريحة والأسنان', freedom: 'الحرية من الاعتماد', faith: 'الدين', baby: 'الحمل أو الولاد', doctor: 'نصيحة الدكتور' };
 
 
 // ---------------------------------------------------------------- how to quit
@@ -209,17 +213,17 @@ export const REASONS = { health: 'صحتي', family: 'عيلتي وولادي', 
 // week 8, stopped by week 12).
 export const APPROACHES = {
   abrupt: {
-    t: 'ترك مرة وحدة بيوم محدد',
-    d: 'بتحدد يوم قريب، وبتوقف فيه تماماً. هاي الطريقة المعتمدة ببرنامج العلاج البريطاني (NCSCT)، والتجارب لقت نتيجتها أعلى أو مساوية للتدريجي.',
+    t: tr('ترك مرة وحدة بيوم محدد', 'Stopping all at once on a set day'),
+    d: tr('بتحدد يوم قريب، وبتوقف فيه تماماً. هاي الطريقة المعتمدة ببرنامج العلاج البريطاني (NCSCT)، والتجارب لقت نتيجتها أعلى أو مساوية للتدريجي.', 'You set a day soon and stop completely on it. This is the standard method in the UK treatment programme (NCSCT), and trials found its results better than or equal to cutting down gradually.'),
   },
   'gradual-short': {
-    t: 'تخفيف سريع خلال أسبوعين',
-    d: 'بتنزل لنص الكمية بأول أسبوع، ولربعها بالأسبوع التاني، وبتوقف تماماً بعد 14 يوم. نفس بروتوكول تجربة Lindson-Hawley (2016).',
+    t: tr('تخفيف سريع خلال أسبوعين', 'Fast cut-down over two weeks'),
+    d: tr('بتنزل لنص الكمية بأول أسبوع، ولربعها بالأسبوع التاني، وبتوقف تماماً بعد 14 يوم. نفس بروتوكول تجربة Lindson-Hawley (2016).', 'You go down to half the amount in the first week and to a quarter in the second, then stop completely after 14 days. The same protocol as the Lindson-Hawley trial (2016).'),
     days: 14,
   },
   'gradual-long': {
-    t: 'مسار الفارينكلين التدريجي بإشراف الطبيب',
-    d: 'خيار خاص لتدخين السجائر مع الفارينكلين الموصوف: تخفيض للنصف خلال 4 أسابيع، ولربع البداية خلال 8 أسابيع، والإقلاع بحلول الأسبوع 12. مش مدة إلزامية ولا جدول عام للفيب. التفاصيل الأسبوعية أهداف تنظيمية وليست وصفة طبية.',
+    t: tr('مسار الفارينكلين التدريجي بإشراف الطبيب', 'Gradual varenicline path, supervised by a doctor'),
+    d: tr('خيار خاص لتدخين السجائر مع الفارينكلين الموصوف: تخفيض للنصف خلال 4 أسابيع، ولربع البداية خلال 8 أسابيع، والإقلاع بحلول الأسبوع 12. مش مدة إلزامية ولا جدول عام للفيب. التفاصيل الأسبوعية أهداف تنظيمية وليست وصفة طبية.', 'A special option for cigarette smokers on prescribed varenicline: cut down by half within 4 weeks, to a quarter of the starting amount within 8 weeks, and quit by week 12. It isn\'t a required length, nor a general schedule for vaping. The weekly details are organising targets, not a medical prescription.'),
     days: 84,
   },
 };
@@ -255,7 +259,7 @@ export function planReviewReason(a, now = Date.now()) {
     && Number(a.confidence ?? 5) <= 3 && a.quitAt > now
     && a.quitAt - (a.assessedAt || now) > 42 * 86400000;
   return unsupported || oldAuto
-    ? 'موعد خطتك القديمة بحاجة مراجعة: مدة 12 أسبوع مش توصية عامة، وجدول السجائر ما بنعمّمه على الفيب. تاريخك محفوظ بدون تغيير؛ أعد المقابلة لتأكيد وضعك ويوم الإقلاع.' : '';
+    ? tr('موعد خطتك القديمة بحاجة مراجعة: مدة 12 أسبوع مش توصية عامة، وجدول السجائر ما بنعمّمه على الفيب. تاريخك محفوظ بدون تغيير؛ أعد المقابلة لتأكيد وضعك ويوم الإقلاع.', 'The date in your older plan needs a review: a 12-week length isn\'t a general recommendation, and we don\'t apply the cigarette schedule to vaping. Your date is saved unchanged; retake the interview to confirm your situation and your quit day.') : '';
 }
 
 const startOfDay = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
@@ -269,9 +273,9 @@ export function gradualQuitAt(approach, startAt) {
 function baselines(a) {
   const p = a.products || [];
   const out = [];
-  if (p.includes('cig')) out.push({ type: 'cig', unit: 'سيجارة', unitPl: 'سجاير', per: 'day', base: Number(a.cig_perDay) || 0 });
-  if (p.includes('vape')) out.push({ type: 'vape', unit: 'مرة فيب', unitPl: 'مرات فيب', per: 'day', base: VAPE_TIMES[a.vp_times] || 15 });
-  if (p.includes('argileh')) out.push({ type: 'argileh', unit: 'راس', unitPl: 'روس', per: 'week', base: Number(a.ar_perWeek) || 0 });
+  if (p.includes('cig')) out.push({ type: 'cig', unit: tr('سيجارة', 'cigarette'), unitPl: tr('سجاير', 'cigarettes'), per: 'day', base: Number(a.cig_perDay) || 0 });
+  if (p.includes('vape')) out.push({ type: 'vape', unit: tr('مرة فيب', 'vape session'), unitPl: tr('مرات فيب', 'vape sessions'), per: 'day', base: VAPE_TIMES[a.vp_times] || 15 });
+  if (p.includes('argileh')) out.push({ type: 'argileh', unit: tr('راس', 'shisha session'), unitPl: tr('روس', 'shisha sessions'), per: 'week', base: Number(a.ar_perWeek) || 0 });
   return out;
 }
 
@@ -302,15 +306,15 @@ export function reductionSchedule(a, approach, startAt) {
       index: i, from, to: day,
       fromAt: startOfDay(startAt) + from * 86400000,
       toAt: startOfDay(startAt) + day * 86400000,
-      label: approach === 'gradual-short' ? `الأسبوع ${i + 1}` : `الأسبوع ${i + 1}`,
+      label: tr(`الأسبوع ${i + 1}`, `Week ${i + 1}`),
       pct: st.pct, targets, nic,
     };
   });
 }
 
 // "10 سجاير باليوم", "2 راس بالأسبوع" (Arabic plural for 3–10)
-export const unitOf = (t) => (t.value >= 3 && t.value <= 10 ? t.unitPl : t.unit);
-export const targetText = (t) => `${t.value} ${unitOf(t)} ${t.per === 'week' ? 'بالأسبوع' : 'باليوم'}`;
+export const unitOf = (t) => (EN ? (t.value === 1 ? t.unit : t.unitPl) : t.value >= 3 && t.value <= 10 ? t.unitPl : t.unit);
+export const targetText = (t) => `${t.value} ${unitOf(t)} ${t.per === 'week' ? tr('بالأسبوع', 'a week') : tr('باليوم', 'a day')}`;
 
 export function stepAt(schedule, now = Date.now()) {
   return schedule.find((s) => now >= s.fromAt && now < s.toAt) || null;
@@ -322,21 +326,31 @@ function medicines(a, approach, tx, blocked, future) {
   const out = [];
   if (rx === 'varenicline') {
     out.push(approach === 'gradual-long'
-      ? 'الفارينكلين: بتبلّش فيه من أول يوم بالتخفيف، وبتكمّل 12 أسبوع بعد ما توقف (المجموع 24 أسبوع). الجرعات حسب وصفة الدكتور.'
-      : 'الفارينكلين: بتبلّش فيه قبل يوم الإقلاع بأسبوع، فيصير يوم الإقلاع هو اليوم الثامن من الدواء. الكورس 12 أسبوع، والجرعات حسب وصفة الدكتور.');
+      ? tr('الفارينكلين: بتبلّش فيه من أول يوم بالتخفيف، وبتكمّل 12 أسبوع بعد ما توقف (المجموع 24 أسبوع). الجرعات حسب وصفة الدكتور.', 'Varenicline: you start it on the first day of cutting down and continue for 12 weeks after you stop (24 weeks in total). Doses are as your doctor prescribes.')
+      : tr('الفارينكلين: بتبلّش فيه قبل يوم الإقلاع بأسبوع، فيصير يوم الإقلاع هو اليوم الثامن من الدواء. الكورس 12 أسبوع، والجرعات حسب وصفة الدكتور.', 'Varenicline: you start it one week before your quit day, so your quit day is day 8 of the medicine. The course is 12 weeks, and doses are as your doctor prescribes.'));
   }
-  if (rx === 'cytisine') out.push('السيتيسين: الكورس 25 يوم، ولازم توقف تدخين بأول 5 أيام منه، فابدأ فيه قبل يوم الإقلاع بـ 4 أيام. الجرعات حسب الوصفة.');
-  if (rx === 'bupropion') out.push('البوبروبيون: بتبلّش فيه قبل يوم الإقلاع بأسبوع لأسبوعين، والكورس 7 لـ 12 أسبوع حسب الوصفة.');
+  if (rx === 'cytisine') out.push(tr('السيتيسين: الكورس 25 يوم، ولازم توقف تدخين بأول 5 أيام منه، فابدأ فيه قبل يوم الإقلاع بـ 4 أيام. الجرعات حسب الوصفة.', 'Cytisine: the course is 25 days, and you must stop smoking within its first 5 days, so start it 4 days before your quit day. Doses are as prescribed.'));
+  if (rx === 'bupropion') out.push(tr('البوبروبيون: بتبلّش فيه قبل يوم الإقلاع بأسبوع لأسبوعين، والكورس 7 لـ 12 أسبوع حسب الوصفة.', 'Bupropion: you start it 1 to 2 weeks before your quit day, and the course is 7 to 12 weeks, as prescribed.'));
   if (!blocked && (tx.form === 'patch' || tx.form === 'both') && (approach !== 'abrupt' || future)) {
-    out.push('اللزقة: ابدأ فيها قبل يوم الإقلاع بأسبوعين وإنت لسّا عم تدخّن (تحميل مسبق)، وبيوم الإقلاع بتمشي على جدولها. مراجعة كوكرين 2023 لقت إن هالشي بيرفع فرصة النجاح.');
+    out.push(tr('اللزقة: ابدأ فيها قبل يوم الإقلاع بأسبوعين وإنت لسّا عم تدخّن (تحميل مسبق)، وبيوم الإقلاع بتمشي على جدولها. مراجعة كوكرين 2023 لقت إن هالشي بيرفع فرصة النجاح.', 'The patch: start it two weeks before your quit day while you\'re still smoking (pre-loading), then follow its schedule from your quit day. A 2023 Cochrane review found this raises the chance of success.'));
   }
   if (!blocked && approach !== 'abrupt' && (tx.form === 'gum' || tx.form === 'both')) {
-    out.push('العلكة خلال التخفيف: خذ حبة بين السجاير لتطوّل المسافة بينهم، حسب نشرة العلكة، وبيوم الإقلاع بتمشي على جدولها.');
+    out.push(tr('العلكة خلال التخفيف: خذ حبة بين السجاير لتطوّل المسافة بينهم، حسب نشرة العلكة، وبيوم الإقلاع بتمشي على جدولها.', 'Gum while cutting down: take a piece between cigarettes to stretch the gap between them, as the gum\'s leaflet says, then follow its schedule from your quit day.'));
   }
   return out;
 }
 
-export const SOURCES = [
+export const SOURCES = EN ? [
+  'NHS: How to quit vaping; cutting down according to response, without applying the cigarette schedule',
+  'World Health Organization: clinical treatment guideline for tobacco cessation in adults (2024)',
+  'UK National Institute for Health and Care Excellence (NICE): guideline NG209 on treating tobacco dependence',
+  'UK National Centre for Smoking Cessation and Training (NCSCT): Standard Treatment Programme, and vaping cessation guidance',
+  'Cochrane: doses and methods of nicotine replacement therapy (Theodoulou 2023)',
+  'Cochrane: reduction versus abrupt cessation (Lindson 2019), and the Lindson-Hawley trial in Annals of Internal Medicine (2016)',
+  'Cochrane: interventions for quitting vaping (Butler 2025), and for quitting waterpipe smoking (Asfar 2023)',
+  'Official product information: nicotine gum and patch (UK SmPC), varenicline (FDA), cytisine (UK SmPC)',
+  'Fagerström Test (Heatherton 1991), and the Penn State Electronic Cigarette Dependence Index (Foulds 2015)',
+] : [
   'NHS: How to quit vaping؛ التخفيف حسب الاستجابة، بدون تعميم جدول السجائر',
   'منظمة الصحة العالمية: الإرشادات السريرية لعلاج الإدمان على التبغ عند البالغين (2024)',
   'المعهد الوطني البريطاني للصحة NICE: إرشاد NG209 لعلاج الاعتماد على التبغ',
@@ -369,10 +383,10 @@ export function buildReport(a, now = Date.now()) {
   const imp = Number(a.importance ?? 5);
   const conf = Number(a.confidence ?? 5);
   let motivation;
-  if (imp >= 7 && conf >= 7) motivation = 'دافعك وثقتك عاليين، وهاد من أقوى المؤشرات على النجاح. يلا.';
-  else if (conf < 5) motivation = 'ثقتك لسّا قليلة، وهاد طبيعي خصوصاً بعد محاولات قبل. الثقة بتيجي بالخطوات الصغيرة، والعلاج البديل مع الدعم بيرفعوا فرصتك كتير.';
-  else if (imp < 5) motivation = 'الترك مش أولوية قوية عندك هلأ. ارجع لأسبابك وشوف قديش بتوفّر، وكل ما وضحت الفكرة بيسهل القرار.';
-  else motivation = 'عندك دافع منيح. كل يوم بتعدّيه بيرفع ثقتك أكتر.';
+  if (imp >= 7 && conf >= 7) motivation = tr('دافعك وثقتك عاليين، وهاد من أقوى المؤشرات على النجاح. يلا.', 'Your motivation and confidence are both high, which is one of the strongest signs of success. Let\'s go.');
+  else if (conf < 5) motivation = tr('ثقتك لسّا قليلة، وهاد طبيعي خصوصاً بعد محاولات قبل. الثقة بتيجي بالخطوات الصغيرة، والعلاج البديل مع الدعم بيرفعوا فرصتك كتير.', 'Your confidence is still low, which is normal, especially after earlier attempts. Confidence comes with small steps, and nicotine replacement together with support raises your chances a lot.');
+  else if (imp < 5) motivation = tr('الترك مش أولوية قوية عندك هلأ. ارجع لأسبابك وشوف قديش بتوفّر، وكل ما وضحت الفكرة بيسهل القرار.', 'Quitting isn\'t a strong priority for you right now. Go back to your reasons and look at how much you\'d save; the clearer the idea, the easier the decision.');
+  else motivation = tr('عندك دافع منيح. كل يوم بتعدّيه بيرفع ثقتك أكتر.', 'Your motivation is good. Every day you get through builds your confidence further.');
 
   const attempts = a.attempts || '0';
   const refer = safe.stop.length > 0 || dep.level >= 3 || attempts === '3+' || (a.conditions || []).includes('mental') || conf < 4;

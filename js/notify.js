@@ -7,6 +7,7 @@
 //   milestones  each health milestone, and the evening before / morning of the quit day
 //   daily       the day's message, the patch in the morning, and a nudge after 3 quiet days
 //   news        announcements from the team (push, comes later with the store release)
+import { tr } from './i18n.js';
 import * as S from './store.js';
 import * as Content from './content.js';
 
@@ -29,15 +30,15 @@ export function setPrefs(change) {
 
 // The usual time for each trigger from the interview, and what to say then.
 export const DANGER = {
-  wake: { at: [7, 30], text: 'صباح الخير. أول ساعة بعد الصحيان أصعب وحدة، اشرب كاسة مي قبل أي إشي.' },
-  coffee: { at: [9, 0], text: 'وقت القهوة؟ اشربها بمكان جديد، وخلّي إيدك مشغولة بالكاسة.' },
-  work: { at: [11, 0], text: 'جاي البريك؟ اطلع مع ناس ما بيدخّنوا، أو خلّيه مشية قصيرة.' },
-  meal: { at: [14, 30], text: 'خلّصت أكل؟ قوم عن السفرة، وامضغ علكة أو اغسل سنانك.' },
-  bored: { at: [16, 30], text: 'إذا زهقت، عندك 5 دقايق؟ مشي، رسالة لحدا، أو دوش.' },
-  car: { at: [17, 30], text: 'بالسيارة؟ حط جنبك علكة أو مكسرات، وشغّل إشي بتحبه.' },
-  friends: { at: [20, 0], text: 'طالع مع الشباب؟ خبّرهم إنك تارك، وخلّي معك علكة.' },
-  phone: { at: [21, 0], text: 'عالتلفون؟ حط إشي بإيدك الثانية، كاسة مي أو قلم.' },
-  night: { at: [22, 30], text: 'السهر من أصعب الأوقات. إذا إجت الرغبة، كبسة «عندي رغبة» وبتعدّي.' },
+  wake: { at: [7, 30], text: tr('صباح الخير. أول ساعة بعد الصحيان أصعب وحدة، اشرب كاسة مي قبل أي إشي.', 'Good morning. The first hour after waking is the hardest; drink a glass of water before anything else.') },
+  coffee: { at: [9, 0], text: tr('وقت القهوة؟ اشربها بمكان جديد، وخلّي إيدك مشغولة بالكاسة.', 'Coffee time? Have it somewhere new, and keep your hand busy with the cup.') },
+  work: { at: [11, 0], text: tr('جاي البريك؟ اطلع مع ناس ما بيدخّنوا، أو خلّيه مشية قصيرة.', 'Break coming up? Go out with people who don’t smoke, or make it a short walk.') },
+  meal: { at: [14, 30], text: tr('خلّصت أكل؟ قوم عن السفرة، وامضغ علكة أو اغسل سنانك.', 'Finished eating? Get up from the table, and chew gum or brush your teeth.') },
+  bored: { at: [16, 30], text: tr('إذا زهقت، عندك 5 دقايق؟ مشي، رسالة لحدا، أو دوش.', 'Bored? Got 5 minutes? A walk, a message to someone, or a shower.') },
+  car: { at: [17, 30], text: tr('بالسيارة؟ حط جنبك علكة أو مكسرات، وشغّل إشي بتحبه.', 'In the car? Keep gum or nuts next to you, and put on something you like.') },
+  friends: { at: [20, 0], text: tr('طالع مع الشباب؟ خبّرهم إنك تارك، وخلّي معك علكة.', 'Going out with friends? Tell them you’ve quit, and keep gum with you.') },
+  phone: { at: [21, 0], text: tr('عالتلفون؟ حط إشي بإيدك الثانية، كاسة مي أو قلم.', 'On the phone? Hold something in your other hand, a glass of water or a pen.') },
+  night: { at: [22, 30], text: tr('السهر من أصعب الأوقات. إذا إجت الرغبة، كبسة «عندي رغبة» وبتعدّي.', 'Late nights are among the hardest times. If a craving comes, tap “Craving” and it will pass.') },
 };
 
 const at = (day, h, m) => { const d = new Date(day); d.setHours(h, m, 0, 0); return d; };
@@ -64,21 +65,21 @@ export function plan(state, p = prefs(), now = Date.now()) {
     const triggers = (state.assessment?.triggers || []).filter((t) => DANGER[t]);
     triggers.forEach((t, i) => {
       const [hour, minute] = DANGER[t].at;
-      add(3000 + i, 'طفّيها', DANGER[t].text, { on: { hour, minute } }, { open: 'craving' });
+      add(3000 + i, tr('طفّيها', 'Tafiha'), DANGER[t].text, { on: { hour, minute } }, { open: 'craving' });
     });
   }
 
   if (p.milestones) {
     if (!started) {
       const eve = at(quitAt - DAY, 20, 0);
-      if (eve.getTime() > now) add(1900, 'بكرا يوم الطفي', 'جهّز علكتك، وشيل الولاعات والطفّايات من البيت.', { at: eve });
+      if (eve.getTime() > now) add(1900, tr('بكرا يوم الطفي', 'Tomorrow is quit day'), tr('جهّز علكتك، وشيل الولاعات والطفّايات من البيت.', 'Get your gum ready, and remove lighters and ashtrays from your home.'), { at: eve });
       const morning = at(quitAt, 9, 0);
-      if (morning.getTime() > now && morning.getTime() >= quitAt) add(1901, 'اليوم يوم الطفي', 'إنت قدها. وإذا إجت الرغبة، «عندي رغبة» جاهزة.', { at: morning });
+      if (morning.getTime() > now && morning.getTime() >= quitAt) add(1901, tr('اليوم يوم الطفي', 'Today is quit day'), tr('إنت قدها. وإذا إجت الرغبة، «عندي رغبة» جاهزة.', 'You can do this. And if a craving comes, “Craving” is ready.'), { at: morning });
     }
     S.milestonesFor(state).forEach((m, i) => {
       const when = quitAt + m.at;
       if (when <= now + 60000 || when > now + 120 * DAY) return;
-      add(1000 + i, `صارلك ${m.name} طافيها`, Content.plain('milestone', m.id, m.text), { at: daytime(when) });
+      add(1000 + i, tr(`صارلك ${m.name} طافيها`, `${m.name} smoke-free`), Content.plain('milestone', m.id, m.text), { at: daytime(when) });
     });
   }
 
@@ -89,11 +90,11 @@ export function plan(state, p = prefs(), now = Date.now()) {
       if (when.getTime() <= now || when.getTime() < quitAt) continue;
       const n = Math.floor((when.getTime() - quitAt) / DAY) + 1;
       const text = Content.dailyText(n);
-      if (text) add(2000 + d, `يوم ${n}`, text, { at: when });
+      if (text) add(2000 + d, tr(`يوم ${n}`, `Day ${n}`), text, { at: when });
     }
-    if (state.patch?.active) add(2100, 'اللزقة', 'حطيت لزقة اليوم؟', { on: { hour: 8, minute: 0 } });
+    if (state.patch?.active) add(2100, tr('اللزقة', 'Patch'), tr('حطيت لزقة اليوم؟', 'Have you put on today’s patch?'), { on: { hour: 8, minute: 0 } });
     // a nudge if the app isn't opened for 3 days (moved forward every time it opens)
-    add(2200, 'كيف صاير معك؟', 'افتح طفّيها وشوف قديش وفّرت لهلأ.', { at: daytime(now + 3 * DAY) });
+    add(2200, tr('كيف صاير معك؟', 'How’s it going?'), tr('افتح طفّيها وشوف قديش وفّرت لهلأ.', 'Open Tafiha and see how much you’ve saved so far.'), { at: daytime(now + 3 * DAY) });
   }
   return list;
 }
@@ -119,7 +120,7 @@ export function reschedule(state) {
     const LN = plugin();
     if (!native() || !LN || await permission() !== 'granted') return;
     try {
-      await LN.createChannel({ id: CHANNEL, name: 'تذكيرات طفّيها', description: 'أوقات الخطر، والإنجازات، ورسالة اليوم', importance: 3, visibility: 1 });
+      await LN.createChannel({ id: CHANNEL, name: tr('تذكيرات طفّيها', 'Tafiha reminders'), description: tr('أوقات الخطر، والإنجازات، ورسالة اليوم', 'Risky moments, milestones, and the message of the day'), importance: 3, visibility: 1 });
     } catch { /* the channel already exists */ }
     const { notifications: pending } = await LN.getPending();
     if (pending.length) await LN.cancel({ notifications: pending.map((n) => ({ id: n.id })) });

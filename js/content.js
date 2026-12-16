@@ -3,6 +3,7 @@
 // texts are the fallback, so everything works offline and before the first fetch.
 // Everything coming from here is plain text: it is escaped before it reaches the page.
 import { client, configured } from './sb.js';
+import { EN, tr } from './i18n.js';
 
 const LS = 'tafiha.content';
 const DISMISSED = 'tafiha.dismissed';
@@ -53,7 +54,8 @@ export function refresh(force = false) {
   return inflight;
 }
 
-const find = (kind, key) => items.find((x) => x.kind === kind && x.key === key);
+// The team writes in Arabic, so in English the built-in (translated) texts are used instead.
+const find = (kind, key) => (EN ? undefined : items.find((x) => x.kind === kind && x.key === key));
 
 // An edited text when there is one, otherwise the built-in one; escaped for HTML either way.
 export function text(kind, key, fallback) {
@@ -81,11 +83,12 @@ function dismissed() {
 // The newest announcement that is running now and wasn't closed on this device, or null.
 // Fields are escaped; `link` is an https address or ''.
 export function announcement(now = Date.now()) {
+  if (EN) return null;
   const closed = dismissed();
   const live = items.filter((x) => x.kind === 'announcement' && !closed.includes(x.id)
     && (!x.starts_at || Date.parse(x.starts_at) <= now) && (!x.ends_at || Date.parse(x.ends_at) > now));
   const a = live[0];
-  return a ? { id: a.id, title: esc(a.title || ''), body: esc(a.body), link: a.link ? esc(a.link) : '', label: esc(a.link_label || 'افتح') } : null;
+  return a ? { id: a.id, title: esc(a.title || ''), body: esc(a.body), link: a.link ? esc(a.link) : '', label: esc(a.link_label || tr('افتح', 'Open')) } : null;
 }
 
 export function dismiss(id) {

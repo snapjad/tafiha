@@ -11,6 +11,7 @@ import { buildSteps, choiceOptions, finalize, everyQuestion, ASK_OUTRIGHT } from
 import { createMentor } from './mentor.js';
 import * as Voice from './voice.js';
 import { SUPABASE_URL, SUPABASE_ANON, MENTOR_ON } from './config.js';
+import { EN } from './i18n.js';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -18,6 +19,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // on for everyone once MENTOR_ON is set; until then a tester turns it on with localStorage
 // (or by opening tafiha.com/?mentor=1 once, which is easier on a phone; ?mentor=0 turns it off)
 export function mentorEnabled() {
+  // the mentor hears and speaks Arabic only, so English uses the written questions
+  if (EN) return false;
   if (MENTOR_ON) return true;
   try {
     const q = new URL(location.href).searchParams.get('mentor');

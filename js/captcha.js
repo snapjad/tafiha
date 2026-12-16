@@ -4,6 +4,7 @@
 // The widget solves by itself in the background and only shows up when a person has to click.
 // It's on for the real site only: the widget is tied to the tafiha.com hostname, and local
 // previews and tests run against mocks.
+import { LANG } from './i18n.js';
 import { TURNSTILE_SITE_KEY, TURNSTILE_HOSTS } from './config.js';
 
 const SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
@@ -39,7 +40,7 @@ export function mount(slot) {
     if (!slot.isConnected || w.removed) return;
     w.id = ts.render(slot, {
       sitekey: TURNSTILE_SITE_KEY,
-      language: 'ar',
+      language: LANG,
       theme: 'light',
       size: 'flexible',
       appearance: 'interaction-only',

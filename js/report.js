@@ -2,23 +2,27 @@
 import { buildReport, patchStepFor, gumStageFor, WITHDRAWAL, REASONS, APPROACHES, targetText } from './plan.js';
 import { assertAssessment } from './security.js';
 import * as Content from './content.js';
+import { tr, EN, LOCALE } from './i18n.js';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const money = (v) => v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const whole = (v) => Math.round(v).toLocaleString('en-US');
 
 const FORM = {
-  both: { t: 'لزقة + علكة', d: 'اللزقة بتعطي نيكوتين ثابت طول اليوم، والعلكة للرغبات القوية.', icon: 'patch' },
-  patch: { t: 'لزقة نيكوتين', d: 'نيكوتين ثابت طول اليوم بجرعة بتنزل تدريجياً.', icon: 'patch' },
-  gum: { t: 'علكة نيكوتين', d: 'نيكوتين سريع وقت الحاجة، بجدول بيخف أسبوع ورا أسبوع.', icon: 'gum' },
-  none: { t: 'بدون علاج بديل', d: 'خطة سلوكية بس. العلاج البديل موجود إذا احتجته.', icon: 'shield' },
+  both: { t: tr('لزقة + علكة', 'Patch + gum'), d: tr('اللزقة بتعطي نيكوتين ثابت طول اليوم، والعلكة للرغبات القوية.', 'The patch gives a steady dose of nicotine all day, and the gum is for strong cravings.'), icon: 'patch' },
+  patch: { t: tr('لزقة نيكوتين', 'Nicotine patch'), d: tr('نيكوتين ثابت طول اليوم بجرعة بتنزل تدريجياً.', 'Steady nicotine all day, at a dose that steps down gradually.'), icon: 'patch' },
+  gum: { t: tr('علكة نيكوتين', 'Nicotine gum'), d: tr('نيكوتين سريع وقت الحاجة، بجدول بيخف أسبوع ورا أسبوع.', 'Fast-acting nicotine when you need it, on a schedule that eases week by week.'), icon: 'gum' },
+  none: { t: tr('بدون علاج بديل', 'No nicotine replacement'), d: tr('خطة سلوكية بس. العلاج البديل موجود إذا احتجته.', 'A behavioural plan only. Nicotine replacement is there if you need it.'), icon: 'shield' },
 };
-const YEARS = { '<1': 'أقل من سنة', '1-5': 'من 1–5 سنين', '6-10': 'من 6–10 سنين', '11-20': 'من 11–20 سنة', '20+': 'من أكتر من 20 سنة' };
-const PRODUCT = { cig: 'السجاير', vape: 'الفيب', argileh: 'الأرجيلة' };
+const YEARS = EN
+  ? { '<1': 'for less than a year', '1-5': 'for 1–5 years', '6-10': 'for 6–10 years', '11-20': 'for 11–20 years', '20+': 'for more than 20 years' }
+  : { '<1': 'أقل من سنة', '1-5': 'من 1–5 سنين', '6-10': 'من 6–10 سنين', '11-20': 'من 11–20 سنة', '20+': 'من أكتر من 20 سنة' };
+const MG = tr('ملغ', 'mg');
+const JOD = tr('د.أ', 'JOD');
 const PRODUCT_ICON = { cig: 'cig', vape: 'vape', argileh: 'hookah' };
 
 function dateAr(t) {
-  return new Date(t).toLocaleDateString('ar-JO-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' });
+  return new Date(t).toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
 // ---------------------------------------------------------------- drawings
@@ -89,9 +93,9 @@ function patchLine(steps, from, to) {
     const st = patchStepFor(steps, w);
     if (st && !seen.some((x) => x.mg === st.mg)) seen.push({ mg: st.mg, from: w });
   }
-  if (!seen.length) return 'اللزقة: خلصت الخطة.';
-  if (seen.length === 1) return `اللزقة: ${seen[0].mg} ملغ كل يوم.`;
-  return `اللزقة: ${seen[0].mg} ملغ، وبعدين ${seen[1].mg} ملغ من الأسبوع ${seen[1].from}.`;
+  if (!seen.length) return tr('اللزقة: خلصت الخطة.', 'Patch: plan finished.');
+  if (seen.length === 1) return tr(`اللزقة: ${seen[0].mg} ملغ كل يوم.`, `Patch: ${seen[0].mg} mg every day.`);
+  return tr(`اللزقة: ${seen[0].mg} ملغ، وبعدين ${seen[1].mg} ملغ من الأسبوع ${seen[1].from}.`, `Patch: ${seen[0].mg} mg, then ${seen[1].mg} mg from week ${seen[1].from}.`);
 }
 
 function nrtLine(tx, from, to) {
@@ -103,15 +107,20 @@ function nrtLine(tx, from, to) {
       const st = gumStageFor(w);
       if (st && !seen.some((x) => x.st === st)) seen.push({ st, from: w });
     }
-    if (seen.length === 1) out.push(`العلكة ${tx.gumMg} ملغ: ${seen[0].st.text}.`);
-    if (seen.length > 1) out.push(`العلكة ${tx.gumMg} ملغ: ${seen[0].st.text}، ومن الأسبوع ${seen[1].from}: ${seen[1].st.text}.`);
+    if (seen.length === 1) out.push(tr(`العلكة ${tx.gumMg} ملغ: ${seen[0].st.text}.`, `${tx.gumMg} mg gum: ${seen[0].st.text}.`));
+    if (seen.length > 1) out.push(tr(`العلكة ${tx.gumMg} ملغ: ${seen[0].st.text}، ومن الأسبوع ${seen[1].from}: ${seen[1].st.text}.`, `${tx.gumMg} mg gum: ${seen[0].st.text}; from week ${seen[1].from}: ${seen[1].st.text}.`));
   }
-  if (tx.form === 'gum' && tx.gumSchedule?.length === 1) out.push(`العلكة ${tx.gumMg} ملغ: وقت الحاجة.`);
-  if (tx.form === 'both') out.push(`العلكة ${tx.gumMg} ملغ: وقت الرغبة القوية بس.`);
+  if (tx.form === 'gum' && tx.gumSchedule?.length === 1) out.push(tr(`العلكة ${tx.gumMg} ملغ: وقت الحاجة.`, `${tx.gumMg} mg gum: as needed.`));
+  if (tx.form === 'both') out.push(tr(`العلكة ${tx.gumMg} ملغ: وقت الرغبة القوية بس.`, `${tx.gumMg} mg gum: only for strong cravings.`));
   return out;
 }
 
-const LEVEL_TEXT = [
+const LEVEL_TEXT = EN ? [
+  'Your biggest challenge is the habit and the situations, not your body.',
+  'The hardest part for you will be the daily habits and the moments tied to smoking.',
+  'Your body will crave nicotine in the first weeks, and nicotine replacement will make a big difference for you.',
+  'Your body is used to a lot of nicotine, so nicotine replacement and follow-up with a quit clinic make a big difference.',
+] : [
   'التحدي الأكبر عندك هو العادة والمواقف، مش الجسم.',
   'الأصعب عليك رح يكون العادات اليومية واللحظات المرتبطة بالتدخين.',
   'جسمك رح يطالب بالنيكوتين أول أسابيع، والعلاج البديل بيفرق معك كتير.',
@@ -127,12 +136,12 @@ export function reportHTML(a) {
   const tx = r.tx;
   const products = a.products || [];
   const blocked = r.safe.stop.length > 0;
-  const form = blocked ? { t: 'استشير دكتور أولاً', d: 'بسبب وضعك الصحي، العلاج البديل بيكون بإشراف دكتور.', icon: 'shield' } : FORM[tx.form];
-  const levelLabel = ['منخفض', 'منخفض', 'متوسط', 'عالي'][r.dep.level];
+  const form = blocked ? { t: tr('استشير دكتور أولاً', 'See a doctor first'), d: tr('بسبب وضعك الصحي، العلاج البديل بيكون بإشراف دكتور.', 'Because of your health, nicotine replacement should be supervised by a doctor.'), icon: 'shield' } : FORM[tx.form];
+  const levelLabel = (EN ? ['Low', 'Low', 'Moderate', 'High'] : ['منخفض', 'منخفض', 'متوسط', 'عالي'])[r.dep.level];
   const amount = [
-    products.includes('cig') ? `${a.cig_perDay} سيجارة باليوم` : '',
-    products.includes('vape') ? `فيب${a.vp_nicotine > 0 ? ` ${a.vp_nicotine} ملغ/مل` : ''}` : '',
-    products.includes('argileh') ? `${a.ar_perWeek} راس بالأسبوع` : '',
+    products.includes('cig') ? tr(`${a.cig_perDay} سيجارة باليوم`, `${a.cig_perDay} ${Number(a.cig_perDay) === 1 ? 'cigarette' : 'cigarettes'} a day`) : '',
+    products.includes('vape') ? tr(`فيب${a.vp_nicotine > 0 ? ` ${a.vp_nicotine} ملغ/مل` : ''}`, `Vape${a.vp_nicotine > 0 ? ` ${a.vp_nicotine} mg/ml` : ''}`) : '',
+    products.includes('argileh') ? tr(`${a.ar_perWeek} راس بالأسبوع`, `${a.ar_perWeek} shisha ${Number(a.ar_perWeek) === 1 ? 'session' : 'sessions'} a week`) : '',
   ].filter(Boolean).join(' · ');
   const qd = new Date(r.quitAt);
   const monthly = r.perDay * 30.4;
@@ -140,49 +149,49 @@ export function reportHTML(a) {
 
   // ---- dependence: one meter per product
   const deps = [];
-  if (r.dep.cig) deps.push({ k: 'السجاير', scale: 'مقياس فاغرستروم', d: r.dep.cig, max: 10, extra: `مؤشر كثافة التدخين: ${r.dep.cig.hsi} من 6` });
-  if (r.dep.vape) deps.push({ k: 'الفيب', scale: 'مقياس Penn State', d: r.dep.vape, max: 20, extra: a.vp_nicotine >= 35 ? 'تركيزك العالي بيعطي نيكوتين أكتر من سيجارة بكتير' : '' });
-  if (r.dep.argileh) deps.push({ k: 'الأرجيلة', scale: 'مؤشر تقريبي', d: r.dep.argileh, max: 8, extra: 'قعدة ساعة = دخان 100 لـ 200 سيجارة' });
+  if (r.dep.cig) deps.push({ k: tr('السجاير', 'Cigarettes'), scale: tr('مقياس فاغرستروم', 'Fagerström Test'), d: r.dep.cig, max: 10, extra: tr(`مؤشر كثافة التدخين: ${r.dep.cig.hsi} من 6`, `Heaviness of Smoking Index: ${r.dep.cig.hsi} of 6`) });
+  if (r.dep.vape) deps.push({ k: tr('الفيب', 'Vape'), scale: tr('مقياس Penn State', 'Penn State index'), d: r.dep.vape, max: 20, extra: a.vp_nicotine >= 35 ? tr('تركيزك العالي بيعطي نيكوتين أكتر من سيجارة بكتير', 'Your high-strength liquid delivers much more nicotine than a cigarette') : '' });
+  if (r.dep.argileh) deps.push({ k: tr('الأرجيلة', 'Shisha'), scale: tr('مؤشر تقريبي', 'Approximate index'), d: r.dep.argileh, max: 8, extra: tr('قعدة ساعة = دخان 100 لـ 200 سيجارة', 'A one-hour session = the smoke of 100 to 200 cigarettes') });
 
   // ---- treatment
   let txBody = '';
   if (blocked) {
-    txBody = callout('warn', 'قبل أي علاج بديل', `${list(r.safe.stop, 'alert', '#a8150f')}<p>الخطة السلوكية تحت بتنفعك من هلأ.</p>`);
+    txBody = callout('warn', tr('قبل أي علاج بديل', 'Before any nicotine replacement'), `${list(r.safe.stop, 'alert', '#a8150f')}<p>${tr('الخطة السلوكية تحت بتنفعك من هلأ.', 'The behavioural plan below helps you starting now.')}</p>`);
   } else {
     if (tx.form === 'patch' || tx.form === 'both') {
       let w = 1;
       const steps = tx.patchSteps.map((s) => {
-        const range = `الأسبوع ${w}${s.weeks > 1 ? `–${w + s.weeks - 1}` : ''}`;
+        const range = `${tr('الأسبوع', s.weeks > 1 ? 'Weeks' : 'Week')} ${w}${s.weeks > 1 ? `–${w + s.weeks - 1}` : ''}`;
         w += s.weeks;
-        return `<div class="rx-stage" style="flex:${s.weeks}"><b>${s.mg}<small> ملغ</small></b><span>${range}</span></div>`;
+        return `<div class="rx-stage" style="flex:${s.weeks}"><b>${s.mg}<small> ${MG}</small></b><span>${range}</span></div>`;
       }).join('');
-      txBody += `<p class="rx-k">اللزقة (24 ساعة)</p><div class="rx-stages">${steps}</div>
-        <p class="rx-fine">إذا لزقتك 16 ساعة، القوة المقابلة 25 ثم 15 ثم 10 ملغ. اتّبع نشرة العلبة.</p>`;
+      txBody += `<p class="rx-k">${tr('اللزقة (24 ساعة)', 'The patch (24-hour)')}</p><div class="rx-stages">${steps}</div>
+        <p class="rx-fine">${tr('إذا لزقتك 16 ساعة، القوة المقابلة 25 ثم 15 ثم 10 ملغ. اتّبع نشرة العلبة.', 'If your patch is a 16-hour one, the matching strengths are 25, then 15, then 10 mg. Follow the box\'s leaflet.')}</p>`;
     }
     if (tx.gumSchedule) {
       const weekly = tx.gumSchedule.every((g) => /^\d/.test(g.weeks));
       if (weekly) {
         const span = (g) => { const [f, t] = g.weeks.split('–').map(Number); return (t || f) - f + 1; };
-        txBody += `<p class="rx-k">جدول العلكة، 12 أسبوع</p><div class="rx-stages">${tx.gumSchedule.map((g, i) => `<div class="rx-stage rx-s${i}" style="flex:${span(g)}"><span>الأسبوع ${g.weeks}</span><b class="rx-stage-t">${g.text}</b></div>`).join('')}</div>`;
+        txBody += `<p class="rx-k">${tr('جدول العلكة، 12 أسبوع', 'Gum schedule, 12 weeks')}</p><div class="rx-stages">${tx.gumSchedule.map((g, i) => `<div class="rx-stage rx-s${i}" style="flex:${span(g)}"><span>${tr('الأسبوع', 'Weeks')} ${g.weeks}</span><b class="rx-stage-t">${g.text}</b></div>`).join('')}</div>`;
       } else {
         txBody += tx.gumSchedule.map((g) => `<div class="rx-when"><b>${g.weeks}</b><span>${g.text}</span></div>`).join('');
       }
-      txBody += '<p class="rx-fine">لا تتعدى الحد اليومي المكتوب على علبتك.</p>';
+      txBody += `<p class="rx-fine">${tr('لا تتعدى الحد اليومي المكتوب على علبتك.', 'Don\'t go over the daily limit printed on your box.')}</p>`;
     }
     if (tx.form !== 'none') {
       const how = [];
-      if (tx.form !== 'patch') how.push(['امضغها', 'لحد ما تحس بطعم لاذع'], ['حطها', 'بين خدّك ولثّتك'], ['كرّر', 'حوالي نص ساعة']);
-      if (tx.form !== 'gum') how.push(['اللزقة الصبح', 'على جلد نضيف وناشف، وغيّر مكانها كل يوم'], ['أرق؟', 'شيل لزقة الـ 24 ساعة قبل النوم']);
-      txBody += `<p class="rx-k">الاستعمال الصح</p><ol class="rx-how">${how.map(([t, d], i) => `<li><i>${i + 1}</i><b>${t}</b><span>${d}</span></li>`).join('')}</ol>`;
+      if (tx.form !== 'patch') how.push([tr('امضغها', 'Chew it'), tr('لحد ما تحس بطعم لاذع', 'until you notice a strong, peppery taste')], [tr('حطها', 'Park it'), tr('بين خدّك ولثّتك', 'between your cheek and gum')], [tr('كرّر', 'Repeat'), tr('حوالي نص ساعة', 'for about half an hour')]);
+      if (tx.form !== 'gum') how.push([tr('اللزقة الصبح', 'The patch in the morning'), tr('على جلد نضيف وناشف، وغيّر مكانها كل يوم', 'on clean, dry skin, in a different place each day')], [tr('أرق؟', 'Trouble sleeping?'), tr('شيل لزقة الـ 24 ساعة قبل النوم', 'take the 24-hour patch off before bed')]);
+      txBody += `<p class="rx-k">${tr('الاستعمال الصح', 'Using it correctly')}</p><ol class="rx-how">${how.map(([t, d], i) => `<li><i>${i + 1}</i><b>${t}</b><span>${d}</span></li>`).join('')}</ol>`;
       txBody += `<div class="rx-chips">
-        ${tx.form !== 'patch' ? `<span>${ico('coffee', '#7a4d12', 16)}لا قهوة ولا عصير قبلها بربع ساعة</span>` : ''}
-        <span>${ico('check', '#7a4d12', 16)}${r.future ? 'اشتري العلاج البديل قبل يوم الإقلاع' : 'خلّي العلاج معك دايماً'}</span>
-        <span>${ico('route', '#7a4d12', 16)}كمّل الخطة لآخرها</span>
+        ${tx.form !== 'patch' ? `<span>${ico('coffee', '#7a4d12', 16)}${tr('لا قهوة ولا عصير قبلها بربع ساعة', 'No coffee or juice for 15 minutes before it')}</span>` : ''}
+        <span>${ico('check', '#7a4d12', 16)}${r.future ? tr('اشتري العلاج البديل قبل يوم الإقلاع', 'Buy your nicotine replacement before quit day') : tr('خلّي العلاج معك دايماً', 'Keep it with you at all times')}</span>
+        <span>${ico('route', '#7a4d12', 16)}${tr('كمّل الخطة لآخرها', 'Finish the whole plan')}</span>
       </div>`;
     }
     if (tx.notes.length) txBody += callout('note', '', list(tx.notes, 'info', '#7a4d12'));
-    if (tx.vapeTaper) txBody += '<p class="rx-fine">تخفيف الفيب ممكن يكون بتقليل التركيز أو إطالة الوقت بين مرات الاستخدام، حسب قدرتك وأعراض الانسحاب. ما في جدول واحد مناسب للجميع؛ إذا زاد استخدامك بعد تخفيض التركيز، ممكن تكون خفّضته بسرعة. ناقش الخطة مع مختص، وتجنّب الرجوع للسجائر.</p>';
-    txBody += '<p class="rx-fine">العلاج البديل بيرفع فرصة النجاح بحوالي 50–60%، والدعم من عيادة إقلاع فوقه بيزيدها كمان (مراجعات كوكرين).</p>';
+    if (tx.vapeTaper) txBody += `<p class="rx-fine">${tr('تخفيف الفيب ممكن يكون بتقليل التركيز أو إطالة الوقت بين مرات الاستخدام، حسب قدرتك وأعراض الانسحاب. ما في جدول واحد مناسب للجميع؛ إذا زاد استخدامك بعد تخفيض التركيز، ممكن تكون خفّضته بسرعة. ناقش الخطة مع مختص، وتجنّب الرجوع للسجائر.', 'You can cut down on vaping by lowering the strength or by leaving more time between uses, depending on what you can manage and on your withdrawal symptoms. No single schedule suits everyone; if you start vaping more after lowering the strength, you may have lowered it too fast. Discuss the plan with a specialist, and avoid going back to cigarettes.')}</p>`;
+    txBody += `<p class="rx-fine">${tr('العلاج البديل بيرفع فرصة النجاح بحوالي 50–60%، والدعم من عيادة إقلاع فوقه بيزيدها كمان (مراجعات كوكرين).', 'Nicotine replacement raises the chance of success by about 50–60%, and support from a quit clinic on top raises it further (Cochrane reviews).')}</p>`;
   }
 
   // ---- how to quit
@@ -190,7 +199,7 @@ export function reportHTML(a) {
   const maxT = Math.max(1, ...r.schedule.flatMap((s) => s.targets.map((t) => t.value)));
   const schedRows = r.schedule.map((s) => {
     const v = s.targets[0]?.value ?? 0;
-    return `<div class="rx-cut"><span>${s.label}</span><i style="--w:${Math.max(4, Math.round((v / maxT) * 100))}%"></i><b>${s.targets.map(targetText).join(' · ')}</b>${s.nic != null ? `<small>ليكويد ${s.nic} ملغ/مل</small>` : ''}</div>`;
+    return `<div class="rx-cut"><span>${s.label}</span><i style="--w:${Math.max(4, Math.round((v / maxT) * 100))}%"></i><b>${s.targets.map(targetText).join(' · ')}</b>${s.nic != null ? `<small>${tr(`ليكويد ${s.nic} ملغ/مل`, `${s.nic} mg/ml e-liquid`)}</small>` : ''}</div>`;
   }).join('');
 
   // ---- the journey
@@ -198,19 +207,19 @@ export function reportHTML(a) {
   const nl = (f, t) => (blocked ? [] : nrtLine(tx, f, t));
   const phases = [];
   if (r.future) {
-    phases.push({ t: 'قبل يوم الإقلاع', sub: dateAr(r.quitAt), todo: true, items: [
-      tx.form !== 'none' && !blocked ? 'اشتري العلاج البديل وخلّيه جاهز.' : '',
-      'خبّر 2–3 ناس قريبين منك إنك رح تترك.',
-      'ليلة الترك: شيل السجاير والولاعات والطفّايات من البيت والسيارة.',
-      r.approach !== 'abrupt' ? 'امشي على جدول التخفيف، وسجّل كل وحدة بالتطبيق.' : '',
+    phases.push({ t: tr('قبل يوم الإقلاع', 'Before quit day'), sub: dateAr(r.quitAt), todo: true, items: [
+      tx.form !== 'none' && !blocked ? tr('اشتري العلاج البديل وخلّيه جاهز.', 'Buy your nicotine replacement and have it ready.') : '',
+      tr('خبّر 2–3 ناس قريبين منك إنك رح تترك.', 'Tell 2–3 people close to you that you\'re going to quit.'),
+      tr('ليلة الترك: شيل السجاير والولاعات والطفّايات من البيت والسيارة.', 'The night before: remove cigarettes, lighters and ashtrays from your home and car.'),
+      r.approach !== 'abrupt' ? tr('امشي على جدول التخفيف، وسجّل كل وحدة بالتطبيق.', 'Follow the cut-down schedule, and log each one in the app.') : '',
     ] });
   }
-  phases.push({ t: 'الأيام 1–3', sub: 'ذروة الانسحاب', key: 'كل رغبة بتخلص خلال دقايق. اضغط «عندي رغبة» وخلّيها تعدّي.', nrt: nl(1, 1), items: [top ? `ابعد عن لحظة «${top}» قد ما بتقدر، أو غيّر شكلها.` : '', 'اشرب مي كتير، وخفّف القهوة للنص.'] });
-  phases.push({ t: 'الأسبوع 1–2', sub: 'كسر العادة', key: 'ولا سحبة. حتى سحبة وحدة بترجّع الرغبة بقوة.', nrt: nl(1, 2), items: ['غيّر روتينك بالأماكن والأوقات اللي كنت تدخّن فيها.'] });
-  phases.push({ t: 'الأسبوع 3–4', sub: 'المواقف الاجتماعية', key: 'الرغبات بتقل، بس السهرات بتضل صعبة. جهّز حالك قبلها.', nrt: nl(3, 4), items: [] });
-  phases.push({ t: 'الأسبوع 5–8', sub: 'الثقة الزايدة', key: '«وحدة بس» هي أشهر سبب للرجوع. لا تجرّبها.', nrt: nl(5, 8), items: [] });
-  phases.push({ t: 'الأسبوع 9–12', sub: 'إنهاء العلاج', key: tx.form !== 'none' && !blocked ? 'كمّل العلاج لآخره ونزّل تدريجياً، لا توقفه فجأة.' : 'خلّي خطتك للحظات الصعبة جاهزة دايماً.', nrt: nl(9, 12), items: [] });
-  phases.push({ t: 'بعد 3 شهور', sub: 'الحفاظ', key: 'كافئ حالك من المصاري اللي وفّرتها.', nrt: [], items: ['إذا زلّيت، سجّلها وارجع لخطتك فوراً. الزلّة عادية، والعدّاد بيكمّل.', 'بعد 30 يوم بتصير حارس وبتقدر تفزع لغيرك.'] });
+  phases.push({ t: tr('الأيام 1–3', 'Days 1–3'), sub: tr('ذروة الانسحاب', 'Peak withdrawal'), key: tr('كل رغبة بتخلص خلال دقايق. اضغط «عندي رغبة» وخلّيها تعدّي.', 'Every craving passes within minutes. Tap “Craving” and let it pass.'), nrt: nl(1, 1), items: [top ? tr(`ابعد عن لحظة «${top}» قد ما بتقدر، أو غيّر شكلها.`, `Avoid the “${top}” moment as much as you can, or change how it looks.`) : '', tr('اشرب مي كتير، وخفّف القهوة للنص.', 'Drink plenty of water, and cut your coffee by half.')] });
+  phases.push({ t: tr('الأسبوع 1–2', 'Weeks 1–2'), sub: tr('كسر العادة', 'Breaking the habit'), key: tr('ولا سحبة. حتى سحبة وحدة بترجّع الرغبة بقوة.', 'Not a single puff. Even one puff brings the craving back strongly.'), nrt: nl(1, 2), items: [tr('غيّر روتينك بالأماكن والأوقات اللي كنت تدخّن فيها.', 'Change your routine in the places and at the times you used to smoke.')] });
+  phases.push({ t: tr('الأسبوع 3–4', 'Weeks 3–4'), sub: tr('المواقف الاجتماعية', 'Social situations'), key: tr('الرغبات بتقل، بس السهرات بتضل صعبة. جهّز حالك قبلها.', 'Cravings ease, but evenings out stay hard. Prepare yourself beforehand.'), nrt: nl(3, 4), items: [] });
+  phases.push({ t: tr('الأسبوع 5–8', 'Weeks 5–8'), sub: tr('الثقة الزايدة', 'Overconfidence'), key: tr('«وحدة بس» هي أشهر سبب للرجوع. لا تجرّبها.', '“Just one” is the most common reason people go back. Don\'t try it.'), nrt: nl(5, 8), items: [] });
+  phases.push({ t: tr('الأسبوع 9–12', 'Weeks 9–12'), sub: tr('إنهاء العلاج', 'Finishing treatment'), key: tx.form !== 'none' && !blocked ? tr('كمّل العلاج لآخره ونزّل تدريجياً، لا توقفه فجأة.', 'Finish the treatment and step down gradually; don\'t stop it suddenly.') : tr('خلّي خطتك للحظات الصعبة جاهزة دايماً.', 'Keep your plan for the hard moments ready at all times.'), nrt: nl(9, 12), items: [] });
+  phases.push({ t: tr('بعد 3 شهور', 'After 3 months'), sub: tr('الحفاظ', 'Staying quit'), key: tr('كافئ حالك من المصاري اللي وفّرتها.', 'Reward yourself with the money you\'ve saved.'), nrt: [], items: [tr('إذا زلّيت، سجّلها وارجع لخطتك فوراً. الزلّة عادية، والعدّاد بيكمّل.', 'If you slip, log it and get straight back to your plan. A slip is normal, and your counter keeps going.'), tr('بعد 30 يوم بتصير حارس وبتقدر تفزع لغيرك.', 'After 30 days you become a Guardian and can step in to help others.')] });
 
   // the gum/patch line only where it changes, not repeated in every phase
   let lastNrt = '';
@@ -225,7 +234,7 @@ export function reportHTML(a) {
       ? `<ul class="rx-todo">${items.map((x) => `<li><i></i><span>${x}</span></li>`).join('')}</ul>`
       : `<p class="rx-ph-key">${p.key}</p>
         ${p.nrt.length ? `<div class="rx-ph-nrt">${p.nrt.map((n) => `<span>${pic(tx.form === 'patch' ? 'patch' : 'gum', 22)}${n}</span>`).join('')}</div>` : ''}
-        ${items.length ? `<details class="rx-more"><summary>كمان</summary>${list(items, 'check', '#726c69')}</details>` : ''}`;
+        ${items.length ? `<details class="rx-more"><summary>${tr('كمان', 'More')}</summary>${list(items, 'check', '#726c69')}</details>` : ''}`;
     return `<li class="${p.todo ? 'is-todo' : ''}"><span class="rx-node">${p.todo ? ico('calendar', '#fff', 16) : i + (r.future ? 0 : 1)}</span>
       <div class="rx-ph"><div class="rx-ph-t"><b>${p.t}</b><span>${p.sub}</span></div>${body}</div></li>`;
   }).join('');
@@ -233,47 +242,47 @@ export function reportHTML(a) {
   // ---- withdrawal, environment, referral
   const felt = r.withdrawal.length ? r.withdrawal : WITHDRAWAL.filter((w) => ['irritable', 'sleep', 'appetite', 'cravings'].includes(w.id));
   const env = [];
-  if (a.homeSmokers) env.push(['home', 'في حدا بيدخّن بالبيت: اطلب منه ما يدخّن جوّا ولا جنبك.']);
-  if (a.friends === 'most') env.push(['friends', 'أغلب أصحابك بيدخّنوا: خبّرهم إنك تارك، وأول كم أسبوع اطلعوا لأماكن ما فيها تدخين.']);
-  if (a.friends === 'some') env.push(['friends', 'بعض أصحابك بيدخّنوا: اقعد جنب اللي ما بيدخّنوا، وخلّي معك علكة.']);
-  if ((a.places || []).includes('car')) env.push(['car', 'السيارة: نظّفها من الريحة وشيل الطفّاية والولاعة.']);
-  if ((a.places || []).includes('home_in')) env.push(['home', 'البيت: هوّي الغرف واغسل الأغطية، الريحة لحالها بتذكّرك.']);
+  if (a.homeSmokers) env.push(['home', tr('في حدا بيدخّن بالبيت: اطلب منه ما يدخّن جوّا ولا جنبك.', 'Someone smokes at home: ask them not to smoke indoors or near you.')]);
+  if (a.friends === 'most') env.push(['friends', tr('أغلب أصحابك بيدخّنوا: خبّرهم إنك تارك، وأول كم أسبوع اطلعوا لأماكن ما فيها تدخين.', 'Most of your friends smoke: tell them you\'ve quit, and for the first few weeks go out to smoke-free places.')]);
+  if (a.friends === 'some') env.push(['friends', tr('بعض أصحابك بيدخّنوا: اقعد جنب اللي ما بيدخّنوا، وخلّي معك علكة.', 'Some of your friends smoke: sit with the ones who don\'t, and keep gum with you.')]);
+  if ((a.places || []).includes('car')) env.push(['car', tr('السيارة: نظّفها من الريحة وشيل الطفّاية والولاعة.', 'The car: get rid of the smell, and take out the ashtray and the lighter.')]);
+  if ((a.places || []).includes('home_in')) env.push(['home', tr('البيت: هوّي الغرف واغسل الأغطية، الريحة لحالها بتذكّرك.', 'Your home: air the rooms and wash the covers; the smell alone reminds you.')]);
 
   const refer = [];
-  if (blocked) refer.push('وضعك الصحي بيحتاج دكتور قبل العلاج البديل.');
-  if (r.dep.level >= 3) refer.push('اعتمادك عالي.');
-  if (a.attempts === '3+') refer.push('حاولت أكتر من مرتين قبل.');
-  if ((a.conditions || []).includes('mental')) refer.push('عندك حالة نفسية بتتعالج منها.');
-  if (r.confidence < 4) refer.push('ثقتك قليلة، والدعم المباشر بيفرق.');
+  if (blocked) refer.push(tr('وضعك الصحي بيحتاج دكتور قبل العلاج البديل.', 'Your health means you need a doctor before nicotine replacement.'));
+  if (r.dep.level >= 3) refer.push(tr('اعتمادك عالي.', 'Your dependence is high.'));
+  if (a.attempts === '3+') refer.push(tr('حاولت أكتر من مرتين قبل.', 'You\'ve tried more than twice before.'));
+  if ((a.conditions || []).includes('mental')) refer.push(tr('عندك حالة نفسية بتتعالج منها.', 'You\'re being treated for a mental health condition.'));
+  if (r.confidence < 4) refer.push(tr('ثقتك قليلة، والدعم المباشر بيفرق.', 'Your confidence is low, and face-to-face support makes a difference.'));
 
   const mainProduct = PRODUCT_ICON[products[0]] || 'cig';
 
   return `
   <header class="rp-head rx-head">
-    <p class="rp-kicker">تقرير الإقلاع · ${dateAr(a.assessedAt || Date.now())}</p>
+    <p class="rp-kicker">${tr('تقرير الإقلاع', 'Quit report')} · ${dateAr(a.assessedAt || Date.now())}</p>
     <div class="rx-head-main">
       <div>
-        <h2>${a.name ? `خطة ${esc(a.name)}` : 'خطتك'} لتطفّيها</h2>
+        <h2>${EN ? (a.name ? `${esc(a.name)}\u2019s quit plan` : 'Your quit plan') : `${a.name ? `خطة ${esc(a.name)}` : 'خطتك'} لتطفّيها`}</h2>
         <p class="rp-line">${amount}${YEARS[a.years] ? ` · ${YEARS[a.years]}` : ''}</p>
       </div>
-      <div class="rx-cal" aria-label="${r.future ? 'يوم الإقلاع' : 'تركت'}: ${dateAr(r.quitAt)}">
-        <span class="rx-cal-k">${r.future ? 'يوم الإقلاع' : 'تركت'}</span>
+      <div class="rx-cal" aria-label="${r.future ? tr('يوم الإقلاع', 'Quit day') : tr('تركت', 'Quit on')}: ${dateAr(r.quitAt)}">
+        <span class="rx-cal-k">${r.future ? tr('يوم الإقلاع', 'Quit day') : tr('تركت', 'Quit on')}</span>
         <b>${qd.getDate()}</b>
-        <span>${qd.toLocaleDateString('ar-JO-u-nu-latn', { month: 'long' })}</span>
-        <small>${qd.toLocaleDateString('ar-JO-u-nu-latn', { weekday: 'long' })}</small>
+        <span>${qd.toLocaleDateString(LOCALE, { month: 'long' })}</span>
+        <small>${qd.toLocaleDateString(LOCALE, { weekday: 'long' })}</small>
       </div>
     </div>
     <div class="rx-facts">
-      <div>${pic(mainProduct, 40)}<span>الاعتماد</span><b>${levelLabel}</b></div>
-      <div>${pic(form.icon, 40)}<span>العلاج</span><b>${form.t}</b></div>
-      <div>${pic('coins', 40)}<span>بتوفّر بالسنة</span><b>${whole(yearly)} د.أ</b></div>
+      <div>${pic(mainProduct, 40)}<span>${tr('الاعتماد', 'Dependence')}</span><b>${levelLabel}</b></div>
+      <div>${pic(form.icon, 40)}<span>${tr('العلاج', 'Treatment')}</span><b>${form.t}</b></div>
+      <div>${pic('coins', 40)}<span>${tr('بتوفّر بالسنة', 'Saved per year')}</span><b>${whole(yearly)} ${JOD}</b></div>
     </div>
   </header>
 
   <section data-pdf="half" class="rp-sec">
-    <h3>مستوى اعتمادك على النيكوتين</h3>
+    <h3>${tr('مستوى اعتمادك على النيكوتين', 'Your level of nicotine dependence')}</h3>
     <div class="rx-deps">${deps.map((x) => `<div class="rx-dep">
-      ${meter(x.d.score, x.max, `اعتماد ${x.d.label}`)}
+      ${meter(x.d.score, x.max, tr(`اعتماد ${x.d.label}`, x.d.label === 'Not dependent' ? x.d.label : `${x.d.label} dependence`))}
       <p class="rx-dep-k"><b>${x.k}</b> · ${x.scale}</p>
       ${x.extra ? `<p class="rx-fine">${x.extra}</p>` : ''}
     </div>`).join('')}</div>
@@ -281,69 +290,69 @@ export function reportHTML(a) {
   </section>
 
   <section data-pdf="half" class="rp-sec">
-    <h3>كم بيكلّفك</h3>
+    <h3>${tr('كم بيكلّفك', 'What it costs you')}</h3>
     <div class="rx-cost">
-      <div><strong>${money(r.perDay)}</strong><span>د.أ باليوم</span></div>
-      <div><strong>${whole(monthly)}</strong><span>د.أ بالشهر</span></div>
-      <div class="big">${pic('coins', 44)}<strong>${whole(yearly)}</strong><span>د.أ بالسنة</span></div>
+      <div><strong>${money(r.perDay)}</strong><span>${tr('د.أ باليوم', 'JOD a day')}</span></div>
+      <div><strong>${whole(monthly)}</strong><span>${tr('د.أ بالشهر', 'JOD a month')}</span></div>
+      <div class="big">${pic('coins', 44)}<strong>${whole(yearly)}</strong><span>${tr('د.أ بالسنة', 'JOD a year')}</span></div>
     </div>
-    <p class="rx-fine">كل هاد بيرجع لجيبتك. التطبيق بيحسبلك ياه يوم بيوم بالحصّالة.</p>
+    <p class="rx-fine">${tr('كل هاد بيرجع لجيبتك. التطبيق بيحسبلك ياه يوم بيوم بالحصّالة.', 'All of this goes back into your pocket. The app counts it for you day by day in the savings jar.')}</p>
   </section>
 
   <section class="rp-sec">
-    <div class="rx-title">${pic(form.icon, 52)}<div><h3>العلاج المقترح: ${form.t}${!blocked && tx.gumSchedule && tx.form === 'gum' ? ` <em>${tx.gumMg} ملغ</em>` : ''}</h3><p>${form.d}</p></div></div>
+    <div class="rx-title">${pic(form.icon, 52)}<div><h3>${tr('العلاج المقترح', 'Suggested treatment')}: ${form.t}${!blocked && tx.gumSchedule && tx.form === 'gum' ? ` <em>${tx.gumMg} ${MG}</em>` : ''}</h3><p>${form.d}</p></div></div>
     ${txBody}
   </section>
 
   <section data-pdf="half" class="rp-sec">
-    <div class="rx-title">${ico('route', '#e1261c', 40)}<div><h3>طريقتك للترك: ${r.reviewReason ? 'راجع موعد الإقلاع' : ap.t}</h3><p>${r.reviewReason || ap.d}</p></div></div>
-    ${schedRows ? `<div class="rx-cuts">${schedRows}<div class="rx-cut rx-cut-q"><span>يوم الإقلاع</span><i style="--w:0%"></i><b>${dateAr(r.quitAt)}</b></div></div>` : ''}
-    ${r.approach !== 'abrupt' ? '<p class="rx-fine">خلال التخفيف سجّل كل وحدة بالتطبيق، وأجّل أول وحدة الصبح. وإذا قدرت توقف قبل الموعد، وقف.</p>' : ''}
-    ${r.meds.length ? `<p class="rx-k">إيمتى تبلّش العلاج</p>${list(r.meds, 'pill', '#e1261c')}` : ''}
-    <p class="rx-fine">${ico('info', '#726c69', 14)} يوم الإقلاع هو يوم وقف التدخين أو الفيب، مش نهاية استخدام البدائل؛ العلاج والمتابعة ممكن يستمروا بعده.</p>
+    <div class="rx-title">${ico('route', '#e1261c', 40)}<div><h3>${tr('طريقتك للترك', 'How you\'ll quit')}: ${r.reviewReason ? tr('راجع موعد الإقلاع', 'Review your quit date') : ap.t}</h3><p>${r.reviewReason || ap.d}</p></div></div>
+    ${schedRows ? `<div class="rx-cuts">${schedRows}<div class="rx-cut rx-cut-q"><span>${tr('يوم الإقلاع', 'Quit day')}</span><i style="--w:0%"></i><b>${dateAr(r.quitAt)}</b></div></div>` : ''}
+    ${r.approach !== 'abrupt' ? `<p class="rx-fine">${tr('خلال التخفيف سجّل كل وحدة بالتطبيق، وأجّل أول وحدة الصبح. وإذا قدرت توقف قبل الموعد، وقف.', 'While cutting down, log each one in the app and put off the first one of the morning. If you can stop before the date, stop.')}</p>` : ''}
+    ${r.meds.length ? `<p class="rx-k">${tr('إيمتى تبلّش العلاج', 'When to start treatment')}</p>${list(r.meds, 'pill', '#e1261c')}` : ''}
+    <p class="rx-fine">${ico('info', '#726c69', 14)} ${tr('يوم الإقلاع هو يوم وقف التدخين أو الفيب، مش نهاية استخدام البدائل؛ العلاج والمتابعة ممكن يستمروا بعده.', 'Quit day is the day you stop smoking or vaping, not the end of using replacements; treatment and follow-up can continue after it.')}</p>
   </section>
 
   <section data-pdf="half" class="rp-sec rx-slim">
-    <div class="rx-title">${ico('pill', '#e1261c', 36)}<div><h3>أدوية بوصفة الدكتور</h3><p>الفارينكلين والسيتيسين بيخففوا الرغبة، والبوبروبيون بيخفف الانسحاب. معتمدين من منظمة الصحة العالمية، وبيحتاجوا وصفة ومتابعة. اسأل عنهم بعيادة الإقلاع${r.dep.level >= 2 || a.attempts === '3+' ? '، خصوصاً إنه اعتمادك عالي أو جرّبت قبل' : ''}.</p></div></div>
+    <div class="rx-title">${ico('pill', '#e1261c', 36)}<div><h3>${tr('أدوية بوصفة الدكتور', 'Prescription medicines')}</h3><p>${tr('الفارينكلين والسيتيسين بيخففوا الرغبة، والبوبروبيون بيخفف الانسحاب. معتمدين من منظمة الصحة العالمية، وبيحتاجوا وصفة ومتابعة. اسأل عنهم بعيادة الإقلاع', 'Varenicline and cytisine reduce cravings, and bupropion eases withdrawal. They are recommended by the World Health Organization and need a prescription and follow-up. Ask about them at a quit clinic')}${r.dep.level >= 2 || a.attempts === '3+' ? tr('، خصوصاً إنه اعتمادك عالي أو جرّبت قبل', ', especially since your dependence is high or you\'ve tried before') : ''}.</p></div></div>
   </section>
 
   <section class="rp-sec">
-    <h3>رحلتك خطوة بخطوة</h3>
+    <h3>${tr('رحلتك خطوة بخطوة', 'Your journey, step by step')}</h3>
     <ol class="rx-journey">${phaseHTML}</ol>
   </section>
 
   ${r.triggers.length ? `<section data-pdf="half" class="rp-sec">
-    <h3>لحظاتك الصعبة وخطة لكل وحدة</h3>
+    <h3>${tr('لحظاتك الصعبة وخطة لكل وحدة', 'Your hard moments, and a plan for each')}</h3>
     <div class="rx-tiles">${r.triggers.map((t) => `<div><span class="rx-tile-i">${ico(t.id, '#e1261c', 26)}</span><b>${t.label}</b><p>${Content.text('craving', t.id, t.plan)}</p></div>`).join('')}</div>
   </section>` : ''}
 
   <section data-pdf="half" class="rp-sec">
-    <h3>شو ممكن تحس فيه</h3>
-    <p class="rx-lead">${r.withdrawal.length ? 'اللي حسّيت فيه بمحاولاتك قبل، وكيف تتعامل معه. كله مؤقت:' : 'أشهر أعراض الانسحاب، وكلها مؤقتة:'}</p>
+    <h3>${tr('شو ممكن تحس فيه', 'What you might feel')}</h3>
+    <p class="rx-lead">${r.withdrawal.length ? tr('اللي حسّيت فيه بمحاولاتك قبل، وكيف تتعامل معه. كله مؤقت:', 'What you felt in your earlier attempts, and how to deal with it. It\'s all temporary:') : tr('أشهر أعراض الانسحاب، وكلها مؤقتة:', 'The most common withdrawal symptoms, all of them temporary:')}</p>
     <div class="rx-tiles rx-tiles-soft">${felt.map((w) => `<div><span class="rx-tile-i">${ico(w.id, '#7a4d12', 26)}</span><b>${w.label}</b><p>${w.tip}</p></div>`).join('')}</div>
   </section>
 
-  ${env.length ? `<section data-pdf="half" class="rp-sec"><h3>محيطك</h3><ul class="rx-env">${env.map(([i, t]) => `<li>${ico(i, '#1b1716', 22)}<span>${t}</span></li>`).join('')}</ul></section>` : ''}
+  ${env.length ? `<section data-pdf="half" class="rp-sec"><h3>${tr('محيطك', 'Your surroundings')}</h3><ul class="rx-env">${env.map(([i, t]) => `<li>${ico(i, '#1b1716', 22)}<span>${t}</span></li>`).join('')}</ul></section>` : ''}
 
   <section data-pdf="half" class="rp-sec">
-    <h3>دافعك</h3>
+    <h3>${tr('دافعك', 'Your motivation')}</h3>
     <div class="rx-mot">
-      <div>${ring(r.importance, '#e1261c')}<span>قديش مهم إلك</span></div>
-      <div>${ring(r.confidence, '#e5a548')}<span>قديش واثق</span></div>
+      <div>${ring(r.importance, '#e1261c')}<span>${tr('قديش مهم إلك', 'How important it is to you')}</span></div>
+      <div>${ring(r.confidence, '#e5a548')}<span>${tr('قديش واثق', 'How confident you are')}</span></div>
     </div>
     <p class="rx-lead">${r.motivation}</p>
     ${(a.reasons || []).length ? `<div class="chips-static">${a.reasons.map((x) => `<span>${esc(Object.hasOwn(REASONS, x) ? REASONS[x] : x)}</span>`).join('')}</div>` : ''}
   </section>
 
-  ${r.safe.notes.length ? `<section data-pdf="half" class="rp-sec"><h3>ملاحظات صحية</h3>${callout('note', '', list(r.safe.notes, 'info', '#7a4d12'))}</section>` : ''}
+  ${r.safe.notes.length ? `<section data-pdf="half" class="rp-sec"><h3>${tr('ملاحظات صحية', 'Health notes')}</h3>${callout('note', '', list(r.safe.notes, 'info', '#7a4d12'))}</section>` : ''}
 
   ${refer.length ? `<section data-pdf="half" class="rp-sec rp-refer">
-    <div class="rx-title">${ico('pin', '#e1261c', 36)}<div><h3>بنصحك تزور عيادة إقلاع</h3><p>العيادة بتعطيك متابعة، وممكن أدوية بوصفة. خذ معك هالتقرير.</p></div></div>
+    <div class="rx-title">${ico('pin', '#e1261c', 36)}<div><h3>${tr('بنصحك تزور عيادة إقلاع', 'We advise you to visit a quit clinic')}</h3><p>${tr('العيادة بتعطيك متابعة، وممكن أدوية بوصفة. خذ معك هالتقرير.', 'The clinic gives you follow-up, and possibly prescription medicines. Take this report with you.')}</p></div></div>
     ${list(refer, 'check', '#e1261c')}
-    <p class="rx-fine">قائمة عيادات وزارة الصحة المعتمدة بكل المحافظات موجودة بالتطبيق، بصفحة «خطتي».</p>
+    <p class="rx-fine">${tr('قائمة عيادات وزارة الصحة المعتمدة بكل المحافظات موجودة بالتطبيق، بصفحة «خطتي».', 'The list of Ministry of Health-approved clinics in every governorate is in the app, on the “My plan” page.')}</p>
   </section>` : ''}
 
-  <p class="rp-foot">خطة إرشادية مبنية على إرشادات منظمة الصحة العالمية، ومقاييس الاعتماد المعتمدة بعيادات الإقلاع، ومراجعات كوكرين. مش بديل عن استشارة الدكتور أو الصيدلاني.</p>`;
+  <p class="rp-foot">${tr('خطة إرشادية مبنية على إرشادات منظمة الصحة العالمية، ومقاييس الاعتماد المعتمدة بعيادات الإقلاع، ومراجعات كوكرين. مش بديل عن استشارة الدكتور أو الصيدلاني.', 'A guidance plan based on World Health Organization guidelines, the dependence scales used in quit clinics, and Cochrane reviews. It is not a substitute for advice from a doctor or pharmacist.')}</p>`;
 }
 
 // ---------------------------------------------------------------- PDF
@@ -469,17 +478,18 @@ export async function downloadPDF(a) {
 }
 
 // first: the report right after making the plan. save: before there is an account (the button saves it).
+const DL = tr('نزّل خطتك', 'Download your plan');
 export function openReport(a, { first = false, save = false } = {}) {
   return new Promise((resolve) => {
     const root = document.createElement('div');
     root.className = 'report';
     root.setAttribute('role', 'dialog');
     root.setAttribute('aria-modal', 'true');
-    root.setAttribute('aria-label', 'تقريرك وخطتك');
+    root.setAttribute('aria-label', tr('تقريرك وخطتك', 'Your report and plan'));
     root.innerHTML = `
       <div class="rp-bar">
-        <button class="btn btn-soft rp-pdf" type="button">نزّل خطتك</button>
-        <button class="btn ${first ? 'btn-red' : 'btn-ink'} rp-done" type="button">${save ? 'احفظ خطتي وابدأ' : first ? 'ابدأ الخطة' : 'سكّر'}</button>
+        <button class="btn btn-soft rp-pdf" type="button">${DL}</button>
+        <button class="btn ${first ? 'btn-red' : 'btn-ink'} rp-done" type="button">${save ? tr('احفظ خطتي وابدأ', 'Save my plan and start') : first ? tr('ابدأ الخطة', 'Start the plan') : tr('سكّر', 'Close')}</button>
       </div>
       <article class="rp-doc">${reportHTML(a)}</article>`;
     document.body.appendChild(root);
@@ -497,14 +507,14 @@ export function openReport(a, { first = false, save = false } = {}) {
     pdfBtn.onclick = async () => {
       if (pdfBtn.disabled) return;
       pdfBtn.disabled = true;
-      pdfBtn.textContent = 'عم جهّز الملف…';
+      pdfBtn.textContent = tr('عم جهّز الملف…', 'Preparing the file…');
       try {
         await downloadPDF(a);
-        pdfBtn.textContent = 'نزل الملف ✓';
+        pdfBtn.textContent = tr('نزل الملف ✓', 'Downloaded ✓');
       } catch (e) {
-        pdfBtn.textContent = 'ما زبط. تأكد من النت وجرّب كمان مرة';
+        pdfBtn.textContent = tr('ما زبط. تأكد من النت وجرّب كمان مرة', 'That didn\'t work. Check your internet connection and try again');
       }
-      setTimeout(() => { pdfBtn.disabled = false; pdfBtn.textContent = 'نزّل خطتك'; }, 3000);
+      setTimeout(() => { pdfBtn.disabled = false; pdfBtn.textContent = DL; }, 3000);
     };
     root.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !first) close(); });
     setTimeout(() => root.querySelector('.rp-done').focus({ preventScroll: true }), 60);
