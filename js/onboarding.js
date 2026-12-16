@@ -360,9 +360,31 @@ export function run({ consult = false, one = false } = {}) {
       }
     });
 
-    function onResize() { width = root.clientWidth; place(0, false); }
+    // The welcome screen must show its title, line and three points without scrolling. Phones differ
+    // in height and English runs longer than Arabic, so measure: if the words don't fit, the big mark
+    // steps aside (the logo above carries it), then everything tightens a little. Layout offsets are
+    // used, not scrollHeight, so the opening animation's movement doesn't count as overflow.
+    function fit() {
+      for (const p of pages) {
+        const main = p.querySelector('.intro-main');
+        if (!p.querySelector('.intro-hero-wrap') || !main) continue;
+        p.classList.remove('fit0', 'fit1', 'fit2');
+        if (innerWidth >= 1000) continue;
+        const over = () => {
+          const first = main.firstElementChild, last = main.lastElementChild;
+          if (!first || !last) return false;
+          return last.offsetTop + last.offsetHeight - first.offsetTop + parseFloat(getComputedStyle(main).paddingTop) > main.clientHeight + 1;
+        };
+        if (over()) p.classList.add('fit0');
+        if (over()) { p.classList.remove('fit0'); p.classList.add('fit1'); }
+        if (over()) p.classList.add('fit2');
+      }
+    }
+    function onResize() { width = root.clientWidth; place(0, false); fit(); }
     window.addEventListener('resize', onResize);
     width = root.clientWidth;
+    fit();
+    document.fonts?.ready.then(fit);
     place(0, false);
     settle();
     pages[0].querySelector('.intro-title').focus({ preventScroll: true });

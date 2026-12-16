@@ -226,6 +226,18 @@
 }
 /* very short screens (small phones with the browser bar): the logo already carries the mark, so the
    big one steps aside and the title, line and three points stay in view */
+/* set by js/onboarding.js when the welcome words don't fit: first the big mark steps aside, then it all tightens */
+.intro-page.fit0 .intro-hero { width: 90px; }
+.intro-page.fit0 .intro-visual { gap: 10px; }
+.intro-page.fit1 .intro-hero-wrap { display: none; }
+.intro-page.fit1 .intro-visual { padding-top: 0; }
+.intro-page.fit2 .intro-kinds img { width: 44px; height: 44px; }
+.intro-page.fit2 .intro-brand { padding-top: 4px; }
+.intro-page.fit2 .intro-brand img { width: 112px; }
+.intro-page.fit2 .intro-points { margin-top: 8px; gap: 5px; }
+.intro-page.fit2 .intro-points li { font-size: 13.5px; line-height: 1.4; }
+.intro-page[data-theme='dark'].fit2 .intro-sub { line-height: 1.45; margin-top: 4px; font-size: 14.5px; }
+.intro-page[data-theme='dark'].fit2 .intro-title { font-size: 23px; line-height: 1.3; }
 @media (max-height: 720px) and (max-width: 999px) {
   .intro-hero-wrap { display: none; }
   .intro-brand { padding-top: 10px; }
