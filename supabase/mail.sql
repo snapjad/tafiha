@@ -67,18 +67,67 @@ create or replace function public.tafiha_mail_esc(v text) returns text
 language sql immutable set search_path = ''
 as $$ select replace(replace(replace(replace(replace(coalesce(v, ''), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '"', '&quot;'), '''', '&#39;') $$;
 
--- subject and body for one kind
-create or replace function public.tafiha_mail_body(kind text, name text, token text) returns jsonb
+-- subject and body for one kind, in the language the person uses the app in (journey data `lang`,
+-- set by the app; Arabic when missing). The old three-argument version and the old due list (no
+-- language column) are replaced.
+drop function if exists public.tafiha_mail_body(text, text, text);
+drop function if exists public.tafiha_mail_due(integer);
+create or replace function public.tafiha_mail_body(kind text, name text, token text, lang text default 'ar') returns jsonb
 language plpgsql immutable set search_path = ''
 as $$
 declare
+  en boolean := lang = 'en';
   n text := public.tafiha_mail_esc(nullif(trim(name), ''));
-  hi text := case when n = '' then 'مرحبا،' else 'مرحبا ' || n || '،' end;
-  subject text; lines text[]; cta text := 'افتح خطتك';
-  link text := 'https://tafiha.com/?utm_source=email&utm_campaign=' || kind;
-  stop text := 'https://tafiha.com/unsubscribe.html?t=' || token;
+  hi text := case when en then (case when n = '' then 'Hi,' else 'Hi ' || n || ',' end)
+    else (case when n = '' then 'مرحبا،' else 'مرحبا ' || n || '،' end) end;
+  subject text; lines text[]; cta text := case when en then 'Open your plan' else 'افتح خطتك' end;
+  link text := 'https://tafiha.com/?utm_source=email&utm_campaign=' || kind || case when en then '&lang=en' else '' end;
+  stop text := 'https://tafiha.com/unsubscribe.html?t=' || token || case when en then '&lang=en' else '' end;
   html text; plain text;
 begin
+  if en then
+    case kind
+      when 'eve' then
+        subject := 'Tomorrow is your day';
+        lines := array['Tomorrow is your quit day. Tonight, get ready in three steps:',
+          '1. Remove the cigarettes, lighters and ashtrays from your home and car.',
+          '2. If your plan includes nicotine gum, keep it ready with you.',
+          '3. Decide what you’ll do in the first hour of the morning instead of smoking.'];
+      when 'day0' then
+        subject := 'Today is your day';
+        lines := array['Today is your quit day. The first craving will come, and it will pass within minutes.',
+          'When it does, open Tafiha, tap “Craving”, and let’s get through it together.',
+          'At the end of the day, log your day with one tap.'];
+        cta := 'Open Tafiha';
+      when 'day3' then
+        subject := '3 days in';
+        lines := array['It’s been 3 days since your quit day. These are the hardest days, and you’re getting through them.',
+          'Over these days the nicotine leaves your body, and breathing gets easier.',
+          'If you slipped, that’s OK. Log it and get back to your plan right now.'];
+      when 'week1' then
+        subject := 'A whole week';
+        lines := array['It’s been a week since your quit day.',
+          'Open Tafiha to see how much you’ve saved, and put the savings in your jar for something you love.',
+          'In the weeks ahead the cravings get fewer, but nights out stay hard. Get ready before them.'];
+      when 'month1' then
+        subject := 'One month since your quit day';
+        lines := array['It’s been a month. That’s a big achievement.',
+          'Reward yourself with the money you’ve saved, and keep your plan for the hard moments ready.',
+          '“Just one” is the most common reason people go back. Don’t try it.'];
+      else return null;
+    end case;
+    plain := hi || E'\n\n' || array_to_string(lines, E'\n') || E'\n\n' || cta || ': ' || link || E'\n\nTafiha\nDon’t want these emails? ' || stop;
+    html := '<!doctype html><html lang="en" dir="ltr"><body style="margin:0;padding:0;background:#f3f3f4">'
+      || '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f3f4"><tr><td align="center" style="padding:24px 12px">'
+      || '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:18px;font-family:Arial,Helvetica,sans-serif;color:#1b1716;text-align:left" dir="ltr">'
+      || '<tr><td style="padding:22px 24px 6px;font-size:22px;font-weight:bold;color:#e1261c">Tafiha</td></tr>'
+      || '<tr><td style="padding:6px 24px 0;font-size:20px;font-weight:bold">' || subject || '</td></tr>'
+      || '<tr><td style="padding:14px 24px 0;font-size:16px;line-height:1.7">' || hi || '<br>' || array_to_string(lines, '<br>') || '</td></tr>'
+      || '<tr><td style="padding:22px 24px"><a href="' || link || '" style="display:inline-block;background:#e1261c;color:#ffffff;text-decoration:none;font-weight:bold;font-size:16px;padding:13px 26px;border-radius:12px">' || cta || '</a></td></tr>'
+      || '<tr><td style="padding:0 24px 22px;font-size:12px;line-height:1.7;color:#726c69">You’re getting this email because you have a Tafiha account. <a href="' || stop || '" style="color:#726c69">Stop reminder emails</a></td></tr>'
+      || '</table></td></tr></table></body></html>';
+    return jsonb_build_object('subject', subject, 'html', html, 'text', plain);
+  end if;
   case kind
     when 'eve' then
       subject := 'بكرا يومك';
@@ -121,15 +170,16 @@ begin
     || '</table></td></tr></table></body></html>';
   return jsonb_build_object('subject', subject, 'html', html, 'text', plain);
 end $$;
-revoke all on function public.tafiha_mail_body(text, text, text) from public, anon, authenticated;
+revoke all on function public.tafiha_mail_body(text, text, text, text) from public, anon, authenticated;
 
 -- which emails are due now (Amman calendar days from the quit day), at most `lim`
 create or replace function public.tafiha_mail_due(lim integer default 200)
-returns table (user_id uuid, email text, name text, kind text)
+returns table (user_id uuid, email text, name text, kind text, lang text)
 language sql stable security definer set search_path = ''
 as $$
   with j as (
     select u.id, u.email, u.created_at, a.data->>'name' as name,
+      case when a.data->>'lang' = 'en' then 'en' else 'ar' end as lang,
       to_timestamp((a.data->>'quitAt')::numeric / 1000) as quit_at
     from auth.users u
     join public.tafiha_accounts a on a.user_id = u.id
@@ -141,7 +191,7 @@ as $$
     select j.*, ((j.quit_at at time zone 'Asia/Amman')::date - (now() at time zone 'Asia/Amman')::date) as days
     from j
   ), k as (
-    select d.id, d.email, d.name,
+    select d.id, d.email, d.name, d.lang,
       case
         when d.days = 1 then 'eve'
         when d.days = 0 and d.quit_at <= now() + interval '3 hours' and d.created_at < d.quit_at - interval '12 hours' then 'day0'
@@ -151,7 +201,7 @@ as $$
       end as kind
     from d
   )
-  select k.id, k.email, k.name, k.kind from k
+  select k.id, k.email, k.name, k.kind, k.lang from k
   where k.kind is not null
     and not exists (select 1 from public.tafiha_mail_log l where l.user_id = k.id and l.kind = k.kind)
   limit greatest(1, least(coalesce(lim, 200), 500))
@@ -167,14 +217,14 @@ begin
   select value into key from public.tafiha_secrets where name = 'resend';
   if key is null or key = '' then return 0; end if;
   for r in select * from public.tafiha_mail_due(200) loop
-    b := public.tafiha_mail_body(r.kind, r.name, public.tafiha_mail_token(r.user_id));
+    b := public.tafiha_mail_body(r.kind, r.name, public.tafiha_mail_token(r.user_id), r.lang);
     if b is null then continue; end if;
     stop := 'https://tafiha.com/unsubscribe.html?t=' || public.tafiha_mail_token(r.user_id);
     select net.http_post(
       url := 'https://api.resend.com/emails',
       headers := jsonb_build_object('Authorization', 'Bearer ' || key, 'Content-Type', 'application/json'),
       body := jsonb_build_object(
-        'from', 'طفّيها <no-reply@tafiha.com>',
+        'from', case when r.lang = 'en' then 'Tafiha <no-reply@tafiha.com>' else 'طفّيها <no-reply@tafiha.com>' end,
         'to', jsonb_build_array(r.email),
         'subject', b->>'subject', 'html', b->>'html', 'text', b->>'text',
         'headers', jsonb_build_object('List-Unsubscribe', '<' || stop || '>')),

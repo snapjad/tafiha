@@ -1822,6 +1822,12 @@ function start() {
   ['d', 'h', 'm', 's'].forEach((k) => {
     clockEls[k] = { num: $(`.num[data-k="${k}"]`), lbl: $(`.lbl[data-l="${k}"]`) };
   });
+  // the server writes the reminder emails in the language the app is used in (Arabic when missing)
+  if (state && (state.lang || 'ar') !== LANG) { state.lang = LANG; persist(); }
+  // and the sign-in code emails (Supabase templates read the account's metadata)
+  if (currentUser && navigator.onLine && (currentUser.user_metadata?.lang || 'ar') !== LANG) {
+    Auth.updateProfile({ lang: LANG }).then((u) => { if (u) currentUser = u; }).catch(() => { /* next open */ });
+  }
   renderAll();
 
   // days number counts up once on load

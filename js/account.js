@@ -5,7 +5,7 @@
 import { client, configured } from './sb.js';
 import { SUPABASE_URL, SUPABASE_ANON } from './config.js';
 import * as Captcha from './captcha.js';
-import { tr } from './i18n.js';
+import { tr, LANG } from './i18n.js';
 import {
   COUNTRIES, country, flag, guessCountry, parsePhone, nationalPart,
   isEmail, passwordOk, passwordProblem, PASSWORD_HINT, authError, latinDigits,
@@ -460,7 +460,7 @@ export function runAuth(opts = {}) {
             const { data, error } = await guarded((captchaToken) => c.auth.signUp({
               email,
               password,
-              options: { emailRedirectTo: here(), captchaToken, data: { full_name: name, phone: phone.e164, phone_country: phone.iso } },
+              options: { emailRedirectTo: here(), captchaToken, data: { full_name: name, phone: phone.e164, phone_country: phone.iso, lang: LANG } },
             }));
             if (error) throw error;
             if (data.session) { finish({ user: data.user, name }); return; }

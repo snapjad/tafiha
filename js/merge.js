@@ -7,6 +7,7 @@
 
 const CONFIG = {
   name: (s) => s.name,
+  lang: (s) => s.lang, // the app's language on the device last opened; the reminder emails follow it
   quitAt: (s) => s.quitAt,
   journeyAt: (s) => s.journeyAt,
   habits: (s) => s.habits,

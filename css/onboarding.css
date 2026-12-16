@@ -42,8 +42,10 @@
 .intro-body { flex: 1; display: flex; flex-direction: column; gap: 16px; padding: 18px 0 8px; }
 
 /* screen 1: the mark, the tip glows and goes out */
-.intro-visual { flex: 1; min-height: 260px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; }
-.intro-hero { width: min(220px, 52vw); height: auto; overflow: visible; }
+/* never shrinks below its own content: squeezed, the mark and the three objects spilled over the title */
+.intro-visual { flex: 1 0 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; }
+/* sized by the screen's height: the title, line and three points below it must stay in view */
+.intro-hero { width: clamp(90px, calc((100dvh - 680px) * .6), 220px); height: auto; overflow: visible; }
 .intro-ember { fill: var(--ash); animation: intro-ember 4.4s var(--out) infinite; }
 .intro-smoke { fill: none; stroke: var(--ash); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 150; stroke-dashoffset: 150; animation: intro-smoke 4.4s linear infinite; }
 @keyframes intro-ember { 0%, 6% { fill: #b9b4b0; } 14% { fill: #ff6a2b; } 22% { fill: #e1261c; } 30% { fill: #ff6a2b; } 40% { fill: #e1261c; } 58% { fill: #a8150f; } 72%, 100% { fill: #b9b4b0; } }
@@ -172,6 +174,10 @@
 .intro-btn .ico { width: 18px; height: 18px; }
 .intro-btn.line { height: 52px; background: transparent; color: var(--ink); border: 1.5px solid var(--ink); font-size: 16px; font-weight: 500; }
 .intro-btn.line:hover { background: var(--paper); }
+/* on the dark welcome the outline button was ink on ink: invisible */
+.intro-page[data-theme='dark'] .intro-btn.line { color: #fff; border-color: rgba(255, 255, 255, .55); }
+.intro-page[data-theme='dark'] .intro-btn.line:hover { background: rgba(255, 255, 255, .08); }
+.intro-page[data-theme='dark'] .intro-lang-btn { color: var(--ash); }
 .intro-fine { margin: 0; font-size: 12px; line-height: 1.6; color: var(--smoke); text-align: center; }
 .intro button:focus-visible { outline: 3px solid rgba(225, 38, 28, .4); outline-offset: 3px; }
 
@@ -206,12 +212,27 @@
 .intro.still .intro-breath-out { grid-area: 2 / 1; }
 
 /* short phones */
-@media (max-height: 700px) {
-  .intro-visual { min-height: 190px; gap: 18px; }
-  .intro-kinds img { width: 60px; height: 60px; }
-  .intro-hero { width: min(150px, 40vw); }
-  .intro-title { font-size: 25px; }
+@media (max-height: 900px) {
+  .intro-brand { padding-top: 12px; }
+  .intro-visual { gap: 14px; padding-top: 4px; }
+  .intro-kinds img { width: 58px; height: 58px; }
+  .intro-title, .intro-page[data-theme='dark'] .intro-title { font-size: 25px; }
+  .intro-page[data-theme='dark'] .intro-sub { font-size: 15px; margin-top: 6px; }
   .intro-foot { padding-top: 10px; gap: 10px; }
+  .intro-btn { height: 50px; }
+  .intro-btn.line { height: 46px; }
+  .intro-points { margin-top: 10px; gap: 6px; }
+  .intro-points li { font-size: 14px; }
+}
+/* very short screens (small phones with the browser bar): the logo already carries the mark, so the
+   big one steps aside and the title, line and three points stay in view */
+@media (max-height: 720px) and (max-width: 999px) {
+  .intro-hero-wrap { display: none; }
+  .intro-brand { padding-top: 10px; }
+  .intro-kinds img { width: 48px; height: 48px; }
+  .intro-points li { font-size: 13.5px; line-height: 1.4; }
+  .intro-page[data-theme='dark'] .intro-sub { line-height: 1.5; }
+  .intro-points { margin-top: 8px; }
 }
 
 /* wide screens: a web page, not a phone. Each screen splits in two: the words and buttons on the
