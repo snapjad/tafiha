@@ -92,3 +92,20 @@ test('boxes from two phones merge, and a removed box stays removed', () => {
   assert.deepEqual(c.nrtBoxes.map((x) => x.kind), ['patch', 'gum']);
   assert.throws(() => assertState({ ...c, nrtBoxes: [{ at: 1, kind: 'gum', count: 0, price: 1, free: false }] }));
 });
+
+test('savings start on the quit day, not on the day of the interview', () => {
+  const s = journey();
+  s.nrtBoxes = []; // no boxes yet
+  s.journeyAt = now - 5 * S.DAY; // answered five days ago
+  s.quitAt = now + 2 * S.DAY; // quits in two
+  s.smokes = [now - S.DAY]; // smoked while getting ready: nothing to take off yet
+  assert.equal(S.savings(s, now).earnedCents, 0);
+  assert.equal(S.savings(s, s.quitAt).earnedCents, 0);
+  assert.equal(S.savings(s, s.quitAt + S.DAY).earnedCents, Math.round(S.dailyCost(s) * 100));
+  // a box bought while getting ready still comes off once the savings start
+  S.addBox(s, { kind: 'gum', count: 30, mg: 4, price: 1 }, now);
+  assert.equal(S.savings(s, s.quitAt + S.DAY).earnedCents, Math.round(S.dailyCost(s) * 100) - 100);
+  // correcting the quit day backwards counts from the corrected day
+  s.nrtBoxes = []; s.smokes = []; s.quitAt = now - 7 * S.DAY;
+  assert.equal(S.savings(s, now).earnedCents, Math.round(S.dailyCost(s) * 700));
+});

@@ -7,6 +7,7 @@ Updated 2026-10-02. Frontend changes are local and have not been published.
 - The dashboard shows net savings: avoided habit costs minus the existing gum/patch usage costs. Buying a pack does not immediately deduct its full purchase price; existing per-use accounting is unchanged.
 - Deposits are manual records, not bank transfers. Integer cents avoid fractional currency errors.
 - Earned savings continue accruing independently of deposits. Amount due is `max(0, earned - deposited)`; excess deposits appear as credit.
+- Savings count from the quit day (2026-12-23). Before that they counted from the interview day, so someone planning a quit day saw savings while still smoking. Gum and patch boxes bought while getting ready still come off.
 - A journey restart carries earned savings forward and preserves deposits. Retaking the assessment preserves deposits and synchronization deletion history.
 - Savings goals use actual deposits. Share images use the same earned total as the dashboard.
 - Each deposit has its own UUID, timestamp and optional plain-text note. Deleting a record requires confirmation and creates a synchronization tombstone.

@@ -190,18 +190,21 @@ export function reset() {
 export const elapsed = (s, now = Date.now()) => Math.max(0, now - s.quitAt);
 export const daysFloat = (s, now) => elapsed(s, now) / DAY;
 export const journeyStart = (s) => s.journeyAt || Math.min(s.quitAt, s.assessment?.assessedAt || s.quitAt);
-export const journeyElapsed = (s, now = Date.now()) => Math.max(0, now - journeyStart(s));
 
+// Money starts on the quit day, as the savings card says: before it he's still paying for smoking,
+// so nothing is saved yet. Gum and patches count from the interview, because they're often bought
+// while getting ready.
 export function journeyMoney(s, now = Date.now()) {
-  const start = journeyStart(s);
+  const start = s.quitAt;
   const inRange = (t) => t >= start && t <= now;
-  const gross = dailyCost(s) * journeyElapsed(s, now) / DAY;
+  const gross = dailyCost(s) * elapsed(s, now) / DAY;
   const type = primaryHabit(s), h = s.habits[type];
   const unitCost = type === 'cig' ? h.packPrice / h.packSize : type === 'argileh' ? h.price : 0;
   const units = (s.smokes || []).filter(inRange).length
     + s.slips.filter((x) => !x.reset && inRange(x.at)).reduce((sum, x) => sum + (x.n || 1), 0);
   const tobacco = units * unitCost + (s.tobaccoExpenses || []).filter((x) => inRange(x.at)).reduce((sum, x) => sum + x.cents / 100, 0);
-  const nrt = boxSpent(s, 'gum', start, now) + boxSpent(s, 'patch', start, now);
+  const boughtFrom = Math.min(journeyStart(s), start);
+  const nrt = boxSpent(s, 'gum', boughtFrom, now) + boxSpent(s, 'patch', boughtFrom, now);
   return { gross, tobacco, nrt, net: gross - tobacco - nrt };
 }
 
