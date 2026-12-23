@@ -6,7 +6,7 @@ const browser = await chromium.connectOverCDP(process.env.TAFIHA_CDP);
 const base = process.env.TAFIHA_PREVIEW || 'http://127.0.0.1:5186';
 const now = Date.now();
 const initial = createState({ name: 'جاد', quitAt: now - 5 * DAY - 19 * 3600000 - 28 * 60000 - 34000, nrt: {} });
-initial.patch = { active: true, steps: [{ mg: 21, weeks: 6 }, { mg: 14, weeks: 2 }, { mg: 7, weeks: 2 }], hours: 24, packPrice: 12, packCount: 7, packs: [now], logs: [] };
+initial.patch = { active: true, steps: [{ mg: 21, weeks: 6 }, { mg: 14, weeks: 2 }, { mg: 7, weeks: 2 }], hours: 24, packPrice: 12, packCount: 7, packs: [now - 6 * DAY], logs: [] }; // bought before the count starts, so it isn't taken off the savings
 const contexts = [], errors = [];
 async function open(state = initial) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
@@ -213,7 +213,7 @@ try {
   console.log('PASS both home replacements before quit day, logging, undo, stock, purchases, instructions, reload and empty-state settings');
   const timed = structuredClone(initial);
   timed.quitAt = now + 2000;
-  timed.nrt.active = false; timed.patch.active = false;
+  timed.nrt.active = false; timed.nrt.packs = []; timed.patch.active = false; // no box bought, so only the smoking money counts
   timed.deposits = [{ id: '11111111-1111-4111-8111-111111111111', at: now, cents: 300, note: '' }];
   const live = await open(timed);
   assert.equal(await displayed(live, 'stMoney'), 0);
@@ -224,6 +224,7 @@ try {
   await live.locator('#savingsDate[hidden]').waitFor({ state: 'attached' });
   assert.equal(await live.locator('#prepCard').isVisible(), false);
   assert.equal(await live.locator('#heroEyebrow').textContent(), 'صارلك طافيها');
+  await live.locator('#stMoney').scrollIntoViewIfNeeded(); // the tiles start counting once they are seen
   await live.clock.setFixedTime(now + DAY);
   await live.waitForFunction(() => Number(document.querySelector('#stMoney').textContent) === 2.85);
   assert.ok(await displayed(live, 'stUnits') >= 19);

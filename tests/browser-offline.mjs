@@ -23,6 +23,7 @@ try {
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   await page.goto(base + '/?code=qa-not-a-real-token');
   await page.locator('body:not(.booting)').waitFor();
+  await page.locator('#stairs.is-live').waitFor(); // the scene has drawn once, so its files are kept
   const cached = await page.evaluate(async () => {
     const names = await caches.keys();
     return (await Promise.all(names.map(async (name) => (await (await caches.open(name)).keys()).map((r) => r.url)))).flat();
@@ -33,6 +34,8 @@ try {
   await page.reload();
   await page.locator('body:not(.booting)').waitFor();
   assert.equal(await page.locator('#name').textContent(), 'Offline QA');
+  await page.locator('#stairs.is-live').waitFor(); // the stairs are drawn again with no connection
+  assert.equal(await page.locator('#stepName').isVisible(), true);
   const libraries = await page.evaluate(async () => {
     const responses = await Promise.all(['./js/vendor/jspdf.js', './js/vendor/html2canvas.js'].map((url) => fetch(url)));
     return responses.map((r) => ({ status: r.status, type: r.headers.get('content-type') }));

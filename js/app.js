@@ -4,7 +4,7 @@ import './smoky.js';
 import * as S from './store.js';
 import { initCraving, openCraving } from './craving.js';
 import { makeStory, makeReel, reelFormat, STYLES as STORY_STYLES, canShareFile, canDownload, shareFile } from './share.js';
-import { initCigarette } from './cigarette.js';
+import { initStairs, renderStairs, newDay, stairsBusy, stairsPage, holdStairs, restStairs, breathe, goToStep, climbAhead, albumHtml, albumDone } from './home-stairs.js';
 import { runAssessment } from './assessment.js';
 import { runMentorInterview, mentorEnabled } from './mentor-interview.js';
 import { openReport, downloadPDF } from './report.js';
@@ -82,7 +82,7 @@ function showSync(s) {
   }
 }
 
-let cigarette = null;
+// what the shared story draws: a cigarette, a vape or an argileh
 const heroMode = () => ({ vape: 'vape', argileh: 'argileh' }[S.primaryHabit(state)] || 'cig');
 
 // money and milligrams, written the way each language writes them
@@ -160,8 +160,6 @@ const clockEls = {};
 let daysAnimating = false;
 
 function renderHero() {
-  const types = S.activeHabits(state);
-  cigarette?.setMode(heroMode());
   $('#storyDays').textContent = Math.floor(S.daysFloat(state));
   $('#storyLbl').textContent = S.word(Math.floor(S.daysFloat(state)), 'يوم', 'أيام', 'day');
 }
@@ -190,14 +188,16 @@ function tickClock() {
   const left = state.quitAt - Date.now();
   const review = state.assessment && planReviewReason(state.assessment);
   const eyebrow = left > 0 ? (review ? tr('موعد محفوظ بحاجة مراجعة', 'Your saved date needs a review') : tr('باقي لتطفّيها', 'Time until you quit')) : tr('صارلك طافيها', 'Smoke-free for');
-  if ($('#heroEyebrow').textContent !== eyebrow) $('#heroEyebrow').textContent = eyebrow;
+  const busy = stairsBusy(); // the card is showing another step
+  if (!busy && $('#heroEyebrow').textContent !== eyebrow) $('#heroEyebrow').textContent = eyebrow;
   const e = left > 0 ? left : S.elapsed(state);
   const d = Math.floor(e / S.DAY);
   const h = Math.floor((e % S.DAY) / 3600000);
   const m = Math.floor((e % 3600000) / 60000);
   const s = Math.floor((e % 60000) / 1000);
   const pad = (n) => String(n).padStart(2, '0');
-  if (!daysAnimating) setUnit('d', String(d), S.word(d, 'يوم', 'أيام', 'day'));
+  if (busy) { /* leave its number alone */ }
+  else if (!daysAnimating) setUnit('d', String(d), S.word(d, 'يوم', 'أيام', 'day'));
   else clockEls.d.lbl.textContent = S.word(d, 'يوم', 'أيام', 'day');
   setUnit('h', pad(h), S.word(h, 'ساعة', 'ساعات', 'hour'));
   setUnit('m', pad(m), S.word(m, 'دقيقة', 'دقايق', 'minute'));
@@ -214,12 +214,12 @@ function renderNext() {
   }
   const nm = S.nextMilestone(state);
   if (!nm) {
-    $('#nextName').textContent = tr('خلّصت كل المحطات', 'You\'ve reached every milestone');
+    $('#nextName').textContent = tr('جسمك وصل كل الخطوات', 'Your body has reached every milestone');
     $('#nextLeft').textContent = '';
     $('#nextBar').style.setProperty('--p', 1);
     return;
   }
-  $('#nextName').textContent = tr(`المحطة الجاية: ${nm.name}`, `Next milestone: ${nm.name}`);
+  $('#nextName').textContent = tr(`جسمك بعد ${nm.name}`, `Your body at ${nm.name}`);
   $('#nextLeft').textContent = tr(`باقي ${S.duration(nm.left)}`, `${S.duration(nm.left)} to go`);
   $('#nextBar').style.setProperty('--p', nm.progress.toFixed(4));
 }
@@ -912,7 +912,7 @@ function renderHealth() {
   const next = S.nextMilestone(state);
   setNum($('#bodyDone'), doneN);
   $('#bodyTotal').textContent = tr(`من ${list.length}`, `of ${list.length}`);
-  $('#bodyNext').textContent = next ? next.name : tr('خلّصت كل المحطات', 'You\'ve reached every milestone');
+  $('#bodyNext').textContent = next ? next.name : tr('خلّصت كل الخطوات', 'You\'ve reached every milestone');
   $('#bodyLeft').textContent = next ? (isPrep() ? tr('بتبلّش من يوم الإقلاع', 'Starts on quit day') : tr(`باقي ${S.duration(next.left)}`, `${S.duration(next.left)} to go`)) : '';
   $('#miles').innerHTML = list.map((m) => {
     const done = m.at <= e;
@@ -997,6 +997,25 @@ function renderSlips() {
 function renderBuddy() {
 }
 
+// ---------------------------------------------------------------- the stations album
+function renderAlbum() {
+  $('#albumBody').innerHTML = albumHtml();
+  $('#albumDone').textContent = albumDone();
+}
+// a tapped station: the home page, walking to that step
+const visitStation = (ev) => {
+  const b = ev.target.closest('[data-step]');
+  if (!b) return;
+  closeSheet();
+  showPage('home');
+  goToStep(Number(b.dataset.step));
+};
+function openStations() {
+  openSheet(`<h2>${tr('محطات الوطن العربي', 'Stations of the Arab world')}</h2><p class="lead">${tr('كل يوم بدون دخان درجة، وكل محطة بلد.', 'Every smoke-free day is a step, and every station is a country.')}</p>${albumHtml(true)}<div class="sheet-actions"><button class="btn btn-soft" data-close>${CLOSE}</button></div>`, (sheet) => {
+    sheet.querySelector('.stns').onclick = visitStation;
+  });
+}
+
 function renderHeader() {
   const h = new Date().getHours();
   $('#greet').textContent = h >= 4 && h < 12 ? tr('صباح الخير', 'Good morning') : tr('مسا الخير', 'Good evening');
@@ -1034,6 +1053,9 @@ function renderAll() {
   renderHeader();
   renderContent();
   renderHero();
+  newDay();
+  renderStairs();
+  renderAlbum();
   tickClock();
   renderNext();
   renderStats();
@@ -1083,6 +1105,7 @@ function openSheet(html, mount) {
   document.body.style.overflow = 'hidden';
   document.querySelector('.app').inert = true;
   document.querySelector('.tabbar').inert = true;
+  holdStairs(true);
   sheet.innerHTML = `<div class="grab"></div>${html}`;
   sheet.hidden = false;
   bd.hidden = false;
@@ -1111,6 +1134,7 @@ function closeSheet() {
   bd.classList.remove('open');
   document.querySelector('.app').inert = false;
   document.querySelector('.tabbar').inert = false;
+  holdStairs(false);
   document.body.style.overflow = sheetOverflow;
   sheetCloseTimer = setTimeout(() => { sheet.hidden = true; bd.hidden = true; sheet.innerHTML = ''; }, 450);
   sheetOpener?.focus?.({ preventScroll: true });
@@ -1533,6 +1557,7 @@ function showPage(name) {
     t.classList.toggle('is-active', on);
     if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
   });
+  stairsPage(name);
   if (next === cur) { window.scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' }); return; }
   cur?.classList.remove('is-active');
   next.classList.add('is-active');
@@ -1541,7 +1566,6 @@ function showPage(name) {
     const r = c.getBoundingClientRect();
     if (r.top < innerHeight) reveal(c);
   });
-  cigarette?.setMode(name === 'home' ? heroMode() : 'off');
 }
 
 const syncOptions = () => ({ userId: currentUser?.id, getState: () => state, setState: applyRemote, onStatus: showSync, onGone: () => checkAccount() });
@@ -1818,7 +1842,6 @@ async function boot() {
 }
 
 function start() {
-  cigarette = initCigarette($('#stage'), { reduceMotion: RM });
   ['d', 'h', 'm', 's'].forEach((k) => {
     clockEls[k] = { num: $(`.num[data-k="${k}"]`), lbl: $(`.lbl[data-l="${k}"]`) };
   });
@@ -1828,11 +1851,12 @@ function start() {
   if (currentUser && navigator.onLine && (currentUser.user_metadata?.lang || 'ar') !== LANG) {
     Auth.updateProfile({ lang: LANG }).then((u) => { if (u) currentUser = u; }).catch(() => { /* next open */ });
   }
+  initStairs({ getState: () => state, onBack: tickClock, openStations });
   renderAll();
 
   // days number counts up once on load
   const d = Math.floor(S.daysFloat(state));
-  if (!RM && d > 0) {
+  if (!RM && d > 0 && !climbAhead()) {
     daysAnimating = true;
     clockEls.d.num.textContent = '0';
     setTimeout(() => {
@@ -1878,6 +1902,8 @@ function start() {
     logPatch: () => logPatch(),
     openSlip,
     toast,
+    rest: restStairs,
+    breathe,
   });
   $('#cravingBtn').onclick = (ev) => openCraving(ev.currentTarget);
   // the logo: the home page from anywhere in the app
@@ -1922,7 +1948,8 @@ function start() {
     S.checkIn(state);
     persist();
     renderCheckin();
-    toast(tr('انسجل يومك.', 'Your day is logged.'), UNDO, () => { S.undoCheckIn(state); persist(); renderCheckin(); });
+    renderStairs();
+    toast(tr('انسجل يومك.', 'Your day is logged.'), UNDO, () => { S.undoCheckIn(state); persist(); renderCheckin(); renderStairs(); });
   });
   $('#prepToday')?.addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-prep]');
@@ -1946,6 +1973,9 @@ function start() {
   $('#depositHistory').onclick = openDepositHistory;
   $('#openAccount').onclick = openAccount;
   $('#slipBtn').onclick = openSlip;
+  $('#next').onclick = () => showPage('body');
+  $('#albumAll').onclick = openStations;
+  $('#albumBody').onclick = visitStation;
   $('#shareBtn').onclick = openShare;
   $('#inviteBtn').onclick = invite;
   $('#backdrop').onclick = closeSheet;

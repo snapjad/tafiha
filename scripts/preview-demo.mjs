@@ -1,7 +1,7 @@
 // Local-only preview with made-up journeys, to look at every page without an account: signing in only
 // works on tafiha.com (the bot check is tied to it). The account library is swapped for a small
 // stand-in that keeps the journey in this browser, so nothing real is read or changed.
-//   npm run preview:demo  →  http://127.0.0.1:5187/?demo=week   (prep, week, month; &lang=en)
+//   npm run preview:demo  →  http://127.0.0.1:5187/?demo=week   (prep, first, week, slips, month, station, year; &lang=en)
 import http from 'node:http';
 import { createPreview } from './preview.mjs';
 import * as S from '../js/store.js';
@@ -52,7 +52,9 @@ month.nrtBoxes = [{ at: at(6, 11), kind: 'gum', count: 30, mg: 4, price: 6, free
 const quitDay = at(-4, 8);
 const prep = start(answers({ quitMode: 'future', approach: 'abrupt', futureDate: quitDay, quitAt: quitDay, assessedAt: now }));
 prep.prep = { notice: true, delay: true };
-const journeys = { prep, week: smokeFree(5.8, vape), month };
+const slipped = smokeFree(12.4);
+slipped.slips.push({ at: at(3, 22), n: 1 }, { at: at(7, 19), n: 2 });
+const journeys = { prep, first: smokeFree(0.3), week: smokeFree(5.8, vape), slips: slipped, month, station: smokeFree(45.2), year: smokeFree(412.5) };
 
 const standIn = `(() => {
   const journeys = ${JSON.stringify(journeys)};
@@ -90,5 +92,5 @@ http.createServer((req, res) => {
   res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end(standIn);
 }).listen(port, '127.0.0.1', () => {
-  for (const [k, text] of [['prep', 'four days before the quit day'], ['week', 'five days off a vape'], ['month', 'forty days off cigarettes']]) console.log(`http://127.0.0.1:${port}/?demo=${k}  ${text}`);
+  for (const [k, text] of [['prep', 'four days before the quit day'], ['first', 'the first hours'], ['week', 'five days off a vape'], ['slips', 'twelve days with two slips'], ['month', 'forty days off cigarettes'], ['station', 'standing at a station'], ['year', 'past the last step']]) console.log(`http://127.0.0.1:${port}/?demo=${k}  ${text}`);
 });

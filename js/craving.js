@@ -52,8 +52,17 @@ export function openCraving(origin) {
   show('rate');
 }
 
+// the scene of the stairs shows through while they breathe, when this phone can draw it
+function seeStairs(on) {
+  if (on ? !ctx.rest?.(true) : !root.classList.contains('cv-live')) return;
+  if (on) setTimeout(() => { if (cur?.riding) root.classList.add('cv-live'); }, 120);
+  else { root.classList.remove('cv-live'); ctx.rest(false); }
+}
+
 function close(save) {
   cancelAnimationFrame(raf);
+  cur.riding = false;
+  seeStairs(false);
   if (save && cur) {
     const s = ctx.getState();
     s.cravings.push({
@@ -80,6 +89,8 @@ function setDots(i) {
 
 function paint(html, i) {
   cancelAnimationFrame(raf);
+  cur.riding = false;
+  seeStairs(false);
   setDots(i);
   body.innerHTML = `<div class="cv-step">${html}</div>`;
   const first = body.querySelector('button');
@@ -221,6 +232,9 @@ function surf() {
       <button type="button" class="btn btn-white" id="cvDone">${tr('هديت، يلا نكمّل', 'I’ve calmed down, let’s go on')}</button>
       <button type="button" class="btn btn-ghost-light" id="cvSlip">${tr('زلّيت', 'I slipped')}</button>
     </div>`, 3);
+  body.firstElementChild.classList.add('cv-surf');
+  cur.riding = true;
+  seeStairs(true);
   const prog = body.querySelector('.w-prog');
   const dot = body.querySelector('.w-dot');
   const len = prog.getTotalLength();
@@ -245,6 +259,7 @@ function surf() {
     const phase = c < BREATH[0].ms ? 0 : 1;
     const sc = phase === 0 ? 0.7 + 0.3 * ease(c / BREATH[0].ms) : 1 - 0.3 * ease((c - BREATH[0].ms) / BREATH[1].ms);
     if (!RM) ring.style.transform = `scale(${sc.toFixed(4)})`;
+    ctx.breathe?.((sc - 0.7) / 0.3);
     if (phase !== lastPhase) { lastPhase = phase; phaseEl.textContent = BREATH[phase].name; }
     const left = Math.ceil((SURF - t) / 1000);
     if (left !== lastSec && left >= 0) { lastSec = left; timeEl.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`; }

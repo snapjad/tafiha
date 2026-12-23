@@ -50,6 +50,8 @@ const sdk = `(() => {
 })();`;
 
 async function pageFor({ signedIn = false, guest = null, width = 390, height = 844, reducedMotion = 'no-preference', google = false, offline = false, cached = false, suffix = '' } = {}) {
+  // one page at a time: every page left open keeps animating, and by the eighth nothing loads in time
+  for (const old of contexts.splice(0)) await old.close();
   const context = await browser.newContext({ viewport: { width, height }, reducedMotion, serviceWorkers: 'block' });
   contexts.push(context);
   await context.route('**/js/vendor/supabase.js', (route) => route.fulfill({ contentType: 'text/javascript', body: sdk }));
@@ -89,7 +91,7 @@ async function layout(page) {
 
 try {
   const page = await pageFor({ google: true });
-  await page.getByRole('button', { name: 'عندي حساب، سجّل دخول', exact: true }).click();
+  await page.getByRole('button', { name: 'عندي حساب', exact: true }).click();
   await page.getByRole('button', { name: 'حساب جديد', exact: true }).click();
   await page.getByRole('button', { name: 'أنشئ حسابي', exact: true }).waitFor();
   await page.getByRole('button', { name: 'المتابعة مع Google' }).waitFor();
@@ -104,7 +106,7 @@ try {
   await page.getByLabel('اسمك', { exact: true }).fill('مستخدم التجربة');
   await page.getByLabel('رقم تلفونك').fill('٠٧٩١٢٣٤٥٦٧');
   await page.getByLabel('إيميلك').fill('qa@example.com');
-  await page.getByLabel('كلمة السر', { exact: true }).fill('Test-only-password!');
+  await page.getByLabel('كلمة السر', { exact: true }).fill('Test-only-password1!');
   await page.getByRole('button', { name: 'أظهر كلمة السر' }).click();
   assert.equal(await page.locator('#au-pass').getAttribute('type'), 'text');
   await page.getByRole('button', { name: 'أنشئ حسابي', exact: true }).click();
@@ -114,7 +116,7 @@ try {
   console.log('PASS signup validation, Arabic phone, password reveal and single submission');
 
   const login = await pageFor({ width: 1440, height: 900 });
-  await login.getByRole('button', { name: 'عندي حساب، سجّل دخول', exact: true }).click();
+  await login.getByRole('button', { name: 'عندي حساب', exact: true }).click();
   await layout(login);
   await login.screenshot({ path: `${output}/login-desktop.png`, fullPage: true });
   await login.getByLabel('إيميلك').fill('qa@example.com');
@@ -124,11 +126,11 @@ try {
   await login.getByRole('button', { name: 'نسيت كلمة السر؟' }).click();
   await login.getByRole('button', { name: 'ابعتلي الرمز' }).click();
   await login.getByLabel('الرمز', { exact: true }).fill('۱۲٣٤٥٦');
-  await login.getByLabel('كلمة السر الجديدة', { exact: true }).fill('Test-new-password!');
+  await login.getByLabel('كلمة السر الجديدة', { exact: true }).fill('Test-new-password1!');
   await login.evaluate(() => { window.qaPasswordErrorOnce = true; });
   await login.getByRole('button', { name: 'غيّر كلمة السر', exact: true }).click();
   await login.getByRole('heading', { name: 'كلمة سر جديدة', exact: true }).waitFor();
-  await login.getByLabel('كلمة السر الجديدة', { exact: true }).fill('Test-stronger-password!');
+  await login.getByLabel('كلمة السر الجديدة', { exact: true }).fill('Test-stronger-password1!');
   await login.getByRole('button', { name: 'احفظ كلمة السر', exact: true }).click();
   await login.getByRole('heading', { name: 'خلّينا نتعرّف عليك' }).waitFor();
   assert.equal(await login.evaluate(() => window.qaCode), '123456');
@@ -149,7 +151,7 @@ try {
   await migrated.getByText('انحفظت معلومات حسابك', { exact: true }).waitFor();
   await migrated.screenshot({ path: `${output}/account-mobile.png`, fullPage: true });
   await migrated.getByRole('button', { name: 'سجّل خروج', exact: true }).click();
-  await migrated.getByRole('button', { name: 'عندي حساب، سجّل دخول', exact: true }).waitFor();
+  await migrated.getByRole('button', { name: 'عندي حساب', exact: true }).waitFor();
   assert.equal(await migrated.evaluate(() => localStorage.getItem('qaSession')), null);
   assert.equal(await migrated.evaluate(() => localStorage.getItem('tafiha.v1:qa-account')), null, 'Synced health data removed on logout');
   console.log('PASS legacy import, profile edit and logout');
@@ -162,7 +164,7 @@ try {
   assert.ok(await remove.evaluate(() => localStorage.getItem('qaSession')));
   await remove.getByRole('button', { name: 'احذف حسابي وبياناتي' }).click();
   await remove.getByRole('button', { name: 'احذف حسابي نهائياً' }).click();
-  await remove.getByRole('button', { name: 'عندي حساب، سجّل دخول', exact: true }).waitFor();
+  await remove.getByRole('button', { name: 'عندي حساب', exact: true }).waitFor();
   assert.equal(await remove.evaluate(() => localStorage.getItem('tafiha.v1:qa-account')), null);
   assert.equal(await remove.evaluate(() => localStorage.getItem('qaRemote')), null);
   console.log('PASS deletion cancel, confirm, local and remote cleanup');
@@ -181,7 +183,7 @@ try {
   assert.equal(await unavailable.locator('.onb:not(.auth)').count(), 0, 'Failed sync must not start a replacement assessment');
   const recovery = await pageFor({ signedIn: true, suffix: '/?r=reset' });
   await recovery.getByRole('heading', { name: 'كلمة سر جديدة' }).waitFor();
-  await recovery.getByLabel('كلمة السر الجديدة', { exact: true }).fill('Test-reset-password!');
+  await recovery.getByLabel('كلمة السر الجديدة', { exact: true }).fill('Test-reset-password1!');
   await recovery.getByRole('button', { name: 'احفظ كلمة السر' }).click();
   await recovery.locator('body:not(.booting)').waitFor();
   assert.equal(await recovery.evaluate(() => window.qaPasswordChanged), true);
@@ -189,7 +191,7 @@ try {
 
   for (const [width, height] of [[320, 640], [375, 667], [844, 390], [1440, 900]]) {
     const responsive = await pageFor({ width, height, reducedMotion: 'reduce', google: true });
-    await responsive.getByRole('button', { name: 'عندي حساب، سجّل دخول', exact: true }).click();
+    await responsive.getByRole('button', { name: 'عندي حساب', exact: true }).click();
     await responsive.getByRole('button', { name: 'حساب جديد', exact: true }).click();
     await responsive.getByRole('button', { name: 'أنشئ حسابي', exact: true }).waitFor();
     await layout(responsive);

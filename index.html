@@ -28,7 +28,6 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="طفّيها">
-  <link rel="preload" as="image" href="assets/cig-body.webp">
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/onboarding.css">
@@ -71,6 +70,15 @@
     <symbol id="i-story" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M12 8.5v6.5M9.3 11.2 12 8.5l2.7 2.7"/></symbol>
   </svg>
 
+  <!-- the stairs of the Arab world, behind the top of the home page (js/home-stairs.js) -->
+  <div class="stairs" id="stairs" data-sky="day" aria-hidden="true" hidden>
+    <div class="street">
+      <div class="air"><i class="sun"></i></div>
+      <img class="street-picture" id="stairsPicture" alt="" width="1000" height="1000" hidden>
+      <div class="street-3d" id="street3d"></div>
+    </div>
+  </div>
+
   <div class="app">
     <header class="top">
       <a class="brand" href="./" id="homeLogo" aria-label="طفّيها، الصفحة الرئيسية" data-en-aria-label="Tafiha, home">
@@ -87,52 +95,50 @@
     <main id="grid">
       <!-- ============================================ الرئيسية -->
       <div class="page is-active" data-page="home" role="tabpanel" aria-label="الرئيسية" data-en-aria-label="Home">
-        <aside class="announce" id="announce" aria-label="إعلان" data-en-aria-label="Announcement" hidden></aside>
-        <div class="page-grid home-grid">
-          <section class="card hero" style="--i:0" aria-labelledby="heroEyebrow">
-            <p class="eyebrow" id="heroEyebrow" data-en="Smoke-free for">صارلك طافيها</p>
-            <div class="hero-main">
-              <div class="clock" id="clock" aria-live="off">
-                <div class="unit unit-days"><span class="num" data-k="d">0</span><span class="lbl" data-l="d" data-en="days">يوم</span></div>
-                <div class="hms" dir="ltr">
-                  <div class="unit"><span class="num" data-k="h">00</span><span class="lbl" data-l="h" data-en="hours">ساعة</span></div>
-                  <span class="sep" aria-hidden="true">:</span>
-                  <div class="unit"><span class="num" data-k="m">00</span><span class="lbl" data-l="m" data-en="minutes">دقيقة</span></div>
-                  <span class="sep" aria-hidden="true">:</span>
-                  <div class="unit"><span class="num" data-k="s">00</span><span class="lbl" data-l="s" data-en="seconds">ثانية</span></div>
+        <div class="home-top">
+          <div class="stairs-gap" id="stairsGap">
+            <aside class="announce" id="announce" aria-label="إعلان" data-en-aria-label="Announcement" hidden></aside>
+          </div>
+          <section class="step-card" id="stepCard" aria-labelledby="stepName">
+            <div class="step-in">
+              <div class="step-say">
+                <div class="step-words" aria-live="polite">
+                  <p class="step-k" id="stepKicker"></p>
+                  <h1 class="step-name" id="stepName"></h1>
+                  <p class="step-text" id="stepText"></p>
+                  <p class="step-when" id="stepWhen" hidden></p>
+                </div>
+                <div class="clock" id="clock" aria-live="off">
+                  <p class="eyebrow" id="heroEyebrow" data-en="Smoke-free for">صارلك طافيها</p>
+                  <div class="unit-days"><span class="num" data-k="d">0</span> <span class="lbl" data-l="d" data-en="days">يوم</span></div>
+                  <div class="hms" dir="ltr"><span class="num" data-k="h">00</span><span class="sr lbl" data-l="h" data-en="hours">ساعة</span><i aria-hidden="true">:</i><span class="num" data-k="m">00</span><span class="sr lbl" data-l="m" data-en="minutes">دقيقة</span><i aria-hidden="true">:</i><span class="num" data-k="s">00</span><span class="sr lbl" data-l="s" data-en="seconds">ثانية</span></div>
                 </div>
               </div>
-              <div class="stage" id="stage" data-mode="cig">
-                <canvas id="smoke" aria-hidden="true"></canvas>
-                <div class="shadow"></div>
-                <div class="cig-float">
-                  <div class="cig">
-                    <img class="cig-body" src="assets/cig-body.webp" alt="" width="1600" height="400">
-                    <div class="cig-tip">
-                      <img src="assets/cig-tip-out.webp" alt="" width="1600" height="400">
-                      <img class="t-idle" src="assets/cig-tip-idle.webp" alt="" width="1600" height="400">
-                      <img class="t-hot" src="assets/cig-tip-hot.webp" alt="" width="1600" height="400">
-                      <i class="glow"></i>
-                    </div>
-                  </div>
-                </div>
-                <div class="alt alt-vape">
-                  <img src="assets/hero/vape-off.webp" alt="" width="1600" height="800" loading="lazy">
-                  <img class="on" src="assets/hero/vape-on.webp" alt="" width="1600" height="800" loading="lazy">
-                </div>
-                <div class="alt alt-argileh">
-                  <img src="assets/hero/argileh-idle.webp" alt="" width="1600" height="1280" loading="lazy">
-                  <img class="on" src="assets/hero/argileh-hot.webp" alt="" width="1600" height="1280" loading="lazy">
-                  <i class="bubbles"></i>
-                </div>
+
+              <div class="road">
+                <button type="button" class="road-jump" id="stepPrev"><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+                <div class="rail" id="stepRail"><i class="rail-bar"></i><i class="rail-done"></i><input type="range" id="stepRange" min="0" max="1000" step="1" value="0" aria-label="امشي على الدرج" data-en-aria-label="Walk along the stairs"></div>
+                <button type="button" class="road-jump road-next" id="stepNext"><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></button>
               </div>
-            </div>
-            <p class="hero-msg" id="heroMsg" hidden></p>
-            <div class="next" id="next">
-              <div class="next-row"><b id="nextName"></b><span id="nextLeft"></span></div>
-              <div class="bar"><i id="nextBar"></i></div>
+              <button type="button" class="btn btn-line btn-block" id="stepBack" data-en="Back to my step">ارجع لدرجتي</button>
+
+              <div class="checkin" id="checkinCard" aria-labelledby="checkinTitle" hidden>
+                <div class="ck-actions" id="checkinActions"></div>
+                <div class="ck-head"><h2 class="ck-title" id="checkinTitle" data-en="Last 7 days">آخر 7 أيام</h2><span class="badge red" id="checkinStreak" hidden></span></div>
+                <ol class="ck-week" id="checkinWeek" aria-label="آخر 7 أيام" data-en-aria-label="Last 7 days"></ol>
+                <p class="card-sub ck-note" id="checkinNote"></p>
+              </div>
+              <p class="hero-msg" id="heroMsg" hidden></p>
+              <button type="button" class="stations-link" id="stationsAll"><img id="stationsPic" alt="" width="200" height="200" hidden><span><b data-en="Your stations">محطاتك</b><i id="stationsDone"></i></span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></button>
             </div>
           </section>
+        </div>
+
+        <div class="page-grid home-grid">
+          <button type="button" class="card next lift" id="next" style="--i:0">
+            <img src="assets/icons/heart.webp" alt="" width="400" height="400">
+            <span class="next-in"><span class="next-row"><b id="nextName"></b><span id="nextLeft"></span></span><span class="bar"><i id="nextBar"></i></span></span>
+          </button>
 
           <section class="today" id="todayCard" aria-labelledby="todayTitle">
             <div class="card-head"><h2 class="card-title" id="todayTitle" data-en="Nicotine replacement today">بدائلي اليوم</h2><span class="spacer"></span><button class="icon-btn" id="todaySettings" aria-label="إدارة العلكة واللزقات" title="إدارة العلكة واللزقات" data-en-aria-label="Manage gum and patches" data-en-title="Manage gum and patches"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg></button></div>
@@ -185,17 +191,6 @@
             </div>
             <div class="prep-today" id="prepToday" hidden></div>
             <details class="prep-all"><summary data-en="All steps">كل الخطوات</summary><div class="checks" id="prepList"></div></details>
-          </section>
-
-          <section class="card checkin" style="--i:1" id="checkinCard" aria-labelledby="checkinTitle" hidden>
-            <div class="card-head">
-              <h2 class="card-title" id="checkinTitle" data-en="How was your day?">كيف كان يومك؟</h2>
-              <span class="spacer"></span>
-              <span class="badge red" id="checkinStreak" hidden></span>
-            </div>
-            <ol class="ck-week" id="checkinWeek" aria-label="آخر 7 أيام" data-en-aria-label="Last 7 days"></ol>
-            <div class="ck-actions" id="checkinActions"></div>
-            <p class="card-sub ck-note" id="checkinNote"></p>
           </section>
 
           <section class="card install" style="--i:1" id="installCard" aria-labelledby="installTitle" hidden></section>
@@ -385,13 +380,13 @@
           <section class="card body-hero" style="--i:0">
             <img class="body-ico" src="assets/icons/heart.webp" alt="" width="400" height="400">
             <div>
-              <p class="body-k" data-en="Next milestone">المحطة الجاية</p>
+              <p class="body-k" data-en="Next for your body">الخطوة الجاية بجسمك</p>
               <p class="body-next" id="bodyNext"></p>
               <p class="body-left" id="bodyLeft"></p>
             </div>
             <div class="body-count"><b id="bodyDone">0</b><span id="bodyTotal"></span></div>
           </section>
-          <section class="card health" style="--i:1" aria-label="المحطات الصحية" data-en-aria-label="Health milestones">
+          <section class="card health" style="--i:1" aria-label="شو بيتحسن بجسمك" data-en-aria-label="What gets better in your body">
             <ol class="miles" id="miles"></ol>
             <p class="fine" data-en="General information from the World Health Organization and the UK National Health Service (NHS).">معلومات عامة من منظمة الصحة العالمية وهيئة الصحة البريطانية (NHS).</p>
           </section>
@@ -402,6 +397,16 @@
       <div class="page" data-page="wins" role="tabpanel" aria-label="إنجازاتي" data-en-aria-label="My wins">
         <h1 class="page-title" data-en="My wins">إنجازاتي</h1>
         <div class="page-grid">
+          <section class="card album" style="--i:0" aria-labelledby="albumTitle">
+            <div class="card-head">
+              <h2 class="card-title" id="albumTitle" data-en="Your stations">محطاتك</h2>
+              <span class="spacer"></span>
+              <span class="badge" id="albumDone"></span>
+            </div>
+            <div id="albumBody"></div>
+            <button type="button" class="btn btn-soft btn-block" id="albumAll" data-en="All 22 stations">كل المحطات الـ22</button>
+          </section>
+
           <section class="card cravings" style="--i:0" aria-labelledby="cravTitle">
             <div class="card-head">
               <img class="head-ico" src="assets/icons/drop.webp" alt="" width="400" height="400">

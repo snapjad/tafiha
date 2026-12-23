@@ -33,7 +33,7 @@ OUT = os.path.join(ROOT, "assets", "hero")
 TMP = os.path.join(os.path.dirname(__file__), "_frames")
 os.makedirs(OUT, exist_ok=True)
 os.makedirs(TMP, exist_ok=True)
-LAYOUT_JS = os.path.join(ROOT, "js", "hero-layout.js")
+LAYOUT_JS = os.path.join(ROOT, "blender", "hero", "hero-layout.js")
 TEST = MODE == "test"
 
 

@@ -13,7 +13,8 @@ const out = join(root, 'www');
 
 const FILES = ['index.html', 'privacy.html', 'terms.html', 'delete-account.html', 'manifest.webmanifest'];
 const DIRS = ['css', 'js', 'assets'];
-const SKIP = [/^js[\\/]admin([\\/]|$)/, /^css[\\/]admin\.css$/, /^assets[\\/]store([\\/]|$)/];
+const SKIP = [/^js[\\/]admin([\\/]|$)/, /^css[\\/]admin\.css$/, /^assets[\\/]store([\\/]|$)/,
+  /^assets[\\/](hero([\\/]|$)|cig-|hero-)/]; // the old hero of the home page: its code rests in blender/hero
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
